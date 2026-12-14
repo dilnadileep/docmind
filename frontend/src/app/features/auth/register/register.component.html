@@ -1,0 +1,101 @@
+<section class="auth-page">
+  <div class="auth-card">
+    <header class="auth-header">
+      <h1>Create your account</h1>
+      <p>Start uploading PDFs and asking cited questions with DocMind.</p>
+    </header>
+
+    @if (error$ | async; as error) {
+      <app-alert-banner variant="error" [message]="error" />
+    }
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-field">
+        <label for="register-name">Full name</label>
+        <input
+          id="register-name"
+          type="text"
+          formControlName="name"
+          autocomplete="name"
+          placeholder="Jane Doe"
+          [attr.aria-invalid]="shouldShowError('name')"
+        />
+        @if (shouldShowError('name')) {
+          <p class="field-error">Name is required.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="register-email">Email</label>
+        <input
+          id="register-email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="jane@example.com"
+          [attr.aria-invalid]="shouldShowError('email')"
+        />
+        @if (shouldShowError('email')) {
+          @if (registerForm.controls.email.hasError('required')) {
+            <p class="field-error">Email is required.</p>
+          } @else if (registerForm.controls.email.hasError('email')) {
+            <p class="field-error">Enter a valid email address.</p>
+          }
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="register-password">Password</label>
+        <input
+          id="register-password"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          placeholder="At least 8 characters"
+          [attr.aria-invalid]="shouldShowError('password')"
+        />
+        @if (shouldShowError('password')) {
+          @if (registerForm.controls.password.hasError('required')) {
+            <p class="field-error">Password is required.</p>
+          } @else if (registerForm.controls.password.hasError('minlength')) {
+            <p class="field-error">Password must be at least 8 characters.</p>
+          }
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="register-confirm-password">Confirm password</label>
+        <input
+          id="register-confirm-password"
+          type="password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          placeholder="Repeat your password"
+          [attr.aria-invalid]="shouldShowError('confirmPassword') || shouldShowMismatchError()"
+        />
+        @if (shouldShowError('confirmPassword')) {
+          <p class="field-error">Please confirm your password.</p>
+        } @else if (shouldShowMismatchError()) {
+          <p class="field-error">Passwords do not match.</p>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="registerForm.invalid || (loading$ | async)"
+      >
+        @if (loading$ | async) {
+          <app-loading-spinner label="Creating account..." />
+        } @else {
+          Create account
+        }
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      Already have an account?
+      <a routerLink="/login">Log in</a>
+    </p>
+  </div>
+</section>

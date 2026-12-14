@@ -1,0 +1,29 @@
+<section class="dashboard-page">
+  <header class="dashboard-header">
+    <div class="brand">DocMind</div>
+    <button
+      type="button"
+      class="btn-secondary"
+      (click)="onLogout()"
+      [disabled]="loading$ | async"
+    >
+      Logout
+    </button>
+  </header>
+
+  <main class="dashboard-card">
+    @if (error$ | async; as error) {
+      <app-alert-banner variant="error" [message]="error" />
+      <button type="button" class="btn-secondary" (click)="retryLoadUser()">
+        Retry
+      </button>
+    }
+
+    @if (user$ | async; as user) {
+      <h1>Welcome, {{ user.full_name || user.email }}</h1>
+      <p class="subtitle">Signed in as {{ user.email }}</p>
+    } @else if (loading$ | async) {
+      <app-loading-spinner label="Loading your profile..." />
+    }
+  </main>
+</section>

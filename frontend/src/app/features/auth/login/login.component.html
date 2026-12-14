@@ -1,0 +1,79 @@
+<section class="auth-page">
+  <div class="auth-card">
+    <header class="auth-header">
+      <h1>Welcome back</h1>
+      <p>Sign in to access your DocMind documents.</p>
+    </header>
+
+    @if (successMessage) {
+      <app-alert-banner variant="success" [message]="successMessage" />
+    }
+
+    @if (error$ | async; as error) {
+      <app-alert-banner variant="error" [message]="error" />
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-field">
+        <label for="login-email">Email</label>
+        <input
+          id="login-email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="jane@example.com"
+          [attr.aria-invalid]="shouldShowError('email')"
+        />
+        @if (shouldShowError('email')) {
+          @if (loginForm.controls.email.hasError('required')) {
+            <p class="field-error">Email is required.</p>
+          } @else if (loginForm.controls.email.hasError('email')) {
+            <p class="field-error">Enter a valid email address.</p>
+          }
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="login-password">Password</label>
+        <div class="password-input-wrap">
+          <input
+            id="login-password"
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            [attr.aria-invalid]="shouldShowError('password')"
+          />
+          <button
+            type="button"
+            class="toggle-password-btn"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-pressed]="showPassword"
+          >
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (shouldShowError('password')) {
+          <p class="field-error">Password is required.</p>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="loginForm.invalid || (loading$ | async)"
+      >
+        @if (loading$ | async) {
+          <app-loading-spinner label="Signing in..." />
+        } @else {
+          Log in
+        }
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      New to DocMind?
+      <a routerLink="/register">Create an account</a>
+    </p>
+  </div>
+</section>

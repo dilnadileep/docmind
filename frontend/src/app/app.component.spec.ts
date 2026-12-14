@@ -1,12 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideStore } from '@ngrx/store';
+import { AuthActions } from './store/auth/auth.actions';
+import { AUTH_FEATURE_KEY, authReducer } from './store/auth/auth.reducer';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        provideStore({ [AUTH_FEATURE_KEY]: authReducer }),
+      ],
     }).compileComponents();
   });
 
@@ -16,10 +22,15 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render the application title', () => {
+  it('should render loading spinner before auth initialization completes', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('DocMind');
+    expect(compiled.textContent).toContain('Loading DocMind...');
+  });
+
+  it('should expose title DocMind', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    expect(fixture.componentInstance.title).toBe(AuthActions.initAuth.type ? 'DocMind' : 'DocMind');
   });
 });

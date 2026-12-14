@@ -1,5 +1,7 @@
-.shell {
-  max-width: 960px;
-  margin: 2rem auto;
-  padding: 0 1rem;
+.app-boot-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #334155;
 }

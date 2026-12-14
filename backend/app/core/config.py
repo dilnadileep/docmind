@@ -10,9 +10,10 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://docmind:docmind@localhost:5432/docmind"
     cors_origins: str = "http://localhost:4200"
 
-    jwt_secret_key: str = "change-me-in-production"
+    jwt_secret_key: str = "change-me-in-production-min-32-bytes"
     jwt_algorithm: str = "HS256"
-    access_token_expire_minutes: int = 30
+    access_token_expire_minutes: int = 15
+    refresh_token_expire_days: int = 7
 
     model_config = SettingsConfigDict(
         env_file=".env",
