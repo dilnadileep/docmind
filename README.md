@@ -7,6 +7,9 @@ Full-stack RAG application where users upload PDFs and ask questions with cited 
 ![Login page (Angular, reactive forms, NgRx)](docs/screenshots/login-page.png)
 *Login page (Angular, reactive forms, NgRx)*
 
+![Document RAG chat page (Angular, NgRx, cited sources)](docs/screenshots/chat_converisation.png)
+*Document RAG chat page (Angular, NgRx, cited sources)*
+
 ## Tech Stack
 
 - **Frontend:** Angular (standalone components, RxJS, NgRx, strict TypeScript)
@@ -143,15 +146,17 @@ npm test
 
 ## Features done so far
 
-- [x] Backend JWT authentication (register, login, refresh with rotation, logout)
-- [x] Frontend login and register pages
-- [x] Auth guards and interceptor
-- [x] 13 backend tests and 23 frontend tests passing
+- [x] Backend JWT authentication (register, login, refresh with rotation, logout, `/users/me`)
+- [x] Frontend login, register, and protected dashboard pages with auth guards and refresh interceptor
+- [x] PDF upload, chunked size/type validation, Docker volume storage, list/search/sort/pagination, and delete
+- [x] Document processing pipeline (`pypdf` text extraction, chunking, `FastEmbed` embeddings, `pgvector` HNSW cosine search, and paged text preview)
+- [x] RAG chat API & frontend chat UI (conversations, history, Gemini & offline `none` providers, prompt-injection defense, page-level citations with jump-to-page, and rate limiting)
+- [x] 42 backend tests and 54 frontend tests passing; production `ng build` passing
 
 ## Features (Planned)
 
-- [ ] User authentication (JWT)
-- [ ] PDF upload and text extraction
-- [ ] Chunking and `pgvector` embeddings
-- [ ] Question answering with cited sources
+- [x] User authentication (JWT)
+- [x] PDF upload and text extraction
+- [x] Chunking and `pgvector` embeddings
+- [x] Question answering with cited sources
 - [ ] CI pipeline with GitHub Actions
