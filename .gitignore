@@ -24,3 +24,9 @@ coverage/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local uploaded document storage & model cache
+storage/
+backend/storage/
+models_cache/
+backend/models_cache/

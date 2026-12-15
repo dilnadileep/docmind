@@ -1,4 +1,7 @@
 @if (initialized$ | async) {
+  @if (isAuthenticated$ | async) {
+    <app-navbar />
+  }
   <router-outlet />
 } @else {
   <div class="app-boot-loading">

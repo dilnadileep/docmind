@@ -1,24 +1,7 @@
 .dashboard-page {
-  min-height: 100vh;
-  padding: 1.5rem;
-  max-width: 960px;
+  padding: 2rem 1.25rem;
+  max-width: 1080px;
   margin: 0 auto;
-}
-
-.dashboard-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid #e2e8f0;
-  margin-bottom: 2rem;
-}
-
-.brand {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #0f172a;
 }
 
 .dashboard-card {
@@ -36,9 +19,30 @@
 }
 
 .subtitle {
-  margin: 0;
+  margin: 0 0 1.25rem;
   color: #475569;
   font-size: 0.95rem;
+}
+
+.dashboard-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.btn-primary-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.btn-primary-link:hover {
+  background: #1d4ed8;
 }
 
 @media (max-width: 600px) {

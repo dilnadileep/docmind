@@ -29,10 +29,15 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-docmind}:${POSTGRES_PASSWORD:-docmind}@postgres:5432/${POSTGRES_DB:-docmind}
+      STORAGE_DIR: /data/documents
+      EMBEDDING_CACHE_DIR: /data/models
+      WATCHFILES_FORCE_POLLING: "true"
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     volumes:
       - ./backend:/app
+      - documents_storage:/data/documents
+      - models_cache:/data/models
     depends_on:
       postgres:
         condition: service_healthy
@@ -54,3 +59,5 @@ services:
 volumes:
   postgres_data:
   frontend_node_modules:
+  documents_storage:
+  models_cache:

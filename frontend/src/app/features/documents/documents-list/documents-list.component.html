@@ -1,0 +1,192 @@
+<section class="documents-page">
+  <header class="page-header">
+    <div>
+      <h1>Documents</h1>
+      <p class="page-subtitle">Upload PDFs and track processing status.</p>
+    </div>
+    <button type="button" class="btn-upload-trigger" (click)="openUploadDialog()">
+      Upload PDF
+    </button>
+  </header>
+
+  <div class="toolbar">
+    <input
+      type="search"
+      class="search-input"
+      [formControl]="searchControl"
+      placeholder="Search documents by title..."
+      aria-label="Search documents by title"
+    />
+
+    <select
+      class="sort-select"
+      [formControl]="sortControl"
+      aria-label="Sort documents"
+    >
+      <option value="created_at:desc">Newest first</option>
+      <option value="created_at:asc">Oldest first</option>
+      <option value="title:asc">Title (A–Z)</option>
+      <option value="title:desc">Title (Z–A)</option>
+    </select>
+  </div>
+
+  @if (error$ | async; as error) {
+    <app-alert-banner variant="error" [message]="error" />
+    <div class="retry-row">
+      <button type="button" class="btn-secondary" (click)="retryLoad()">Retry</button>
+    </div>
+  }
+
+  @if (loading$ | async) {
+    <div class="state-card">
+      <app-loading-spinner label="Loading documents..." />
+    </div>
+  } @else {
+    @if (items$ | async; as items) {
+      @if (items.length === 0) {
+      <div class="state-card empty-state">
+        <h2>No documents found</h2>
+        <p>Upload a PDF to get started with DocMind.</p>
+        <button type="button" class="btn-upload-trigger" (click)="openUploadDialog()">
+          Upload your first document
+        </button>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="documents-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Uploaded</th>
+              <th>Pages</th>
+              <th>Size</th>
+              <th>Status</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (doc of items; track doc.id) {
+              <tr>
+                <td class="title-cell">
+                  <a [routerLink]="['/documents', doc.id]" class="doc-link">{{ doc.title }}</a>
+                </td>
+                <td>{{ doc.created_at | date: 'mediumDate' }}</td>
+                <td>{{ doc.page_count ?? '—' }}</td>
+                <td>{{ formatSize(doc.size_bytes) }}</td>
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.status-processing]="doc.status === 'processing'"
+                    [class.status-ready]="doc.status === 'ready'"
+                    [class.status-failed]="doc.status === 'failed'"
+                  >
+                    {{
+                      doc.status === 'processing'
+                        ? 'Processing'
+                        : doc.status === 'ready'
+                          ? 'Ready'
+                          : 'Failed'
+                    }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <a [routerLink]="['/documents', doc.id]" class="btn-link">Open</a>
+                  <button
+                    type="button"
+                    class="btn-delete-link"
+                    (click)="requestDelete(doc)"
+                    [disabled]="(deletingId$ | async) === doc.id"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mobile-cards">
+        @for (doc of items; track doc.id) {
+          <article class="doc-card">
+            <div class="doc-card-top">
+              <a [routerLink]="['/documents', doc.id]" class="doc-link">{{ doc.title }}</a>
+              <span
+                class="status-badge"
+                [class.status-processing]="doc.status === 'processing'"
+                [class.status-ready]="doc.status === 'ready'"
+                [class.status-failed]="doc.status === 'failed'"
+              >
+                {{
+                  doc.status === 'processing'
+                    ? 'Processing'
+                    : doc.status === 'ready'
+                      ? 'Ready'
+                      : 'Failed'
+                }}
+              </span>
+            </div>
+            <div class="doc-card-meta">
+              <span>{{ doc.created_at | date: 'mediumDate' }}</span>
+              <span>{{ doc.page_count ?? '—' }} pages</span>
+              <span>{{ formatSize(doc.size_bytes) }}</span>
+            </div>
+            <div class="doc-card-actions">
+              <a [routerLink]="['/documents', doc.id]" class="btn-secondary">Open</a>
+              <button
+                type="button"
+                class="btn-delete-link"
+                (click)="requestDelete(doc)"
+                [disabled]="(deletingId$ | async) === doc.id"
+              >
+                Delete
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+
+      @if (query$ | async; as query) {
+        @if (total$ | async; as total) {
+          <div class="pagination">
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="query.page <= 1"
+              (click)="changePage(query.page - 1)"
+            >
+              Previous
+            </button>
+            <span class="page-info">
+              Page {{ query.page }} of {{ totalPages(total, query.pageSize) }} ({{ total }} total)
+            </span>
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="query.page >= totalPages(total, query.pageSize)"
+              (click)="changePage(query.page + 1)"
+            >
+              Next
+            </button>
+          </div>
+        }
+      }
+    }
+    }
+  }
+
+  @if (showUploadDialog) {
+    <app-upload-dialog (closed)="closeUploadDialog()" />
+  }
+
+  @if (documentPendingDelete) {
+    <app-confirm-dialog
+      title="Delete document"
+      [message]="'Delete ' + documentPendingDelete.title + '? This cannot be undone.'"
+      confirmLabel="Delete"
+      [busy]="(deletingId$ | async) === documentPendingDelete.id"
+      (confirmed)="confirmDelete()"
+      (cancelled)="cancelDelete()"
+    />
+  }
+</section>

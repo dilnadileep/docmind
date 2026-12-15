@@ -1,0 +1,142 @@
+<section class="details-page">
+  <div class="back-row">
+    <a routerLink="/documents" class="back-link">← Back to Documents</a>
+  </div>
+
+  @if (error$ | async; as error) {
+    <app-alert-banner variant="error" [message]="error" />
+  }
+
+  @if (loading$ | async) {
+    <div class="details-card">
+      <app-loading-spinner label="Loading document details..." />
+    </div>
+  } @else {
+    @if (document$ | async; as doc) {
+    <article class="details-card">
+      <header class="details-header">
+        <div>
+          <h1>{{ doc.title }}</h1>
+          <p class="filename">{{ doc.filename }}</p>
+        </div>
+        <button
+          type="button"
+          class="btn-danger"
+          (click)="requestDelete()"
+          [disabled]="(deletingId$ | async) === doc.id"
+        >
+          Delete
+        </button>
+      </header>
+
+      @if (doc.status === 'failed') {
+        <app-alert-banner
+          variant="error"
+          [message]="doc.error_message || 'Document processing failed.'"
+        />
+      }
+
+      <dl class="meta-grid">
+        <div>
+          <dt>Status</dt>
+          <dd>
+            <span
+              class="status-badge"
+              [class.status-processing]="doc.status === 'processing'"
+              [class.status-ready]="doc.status === 'ready'"
+              [class.status-failed]="doc.status === 'failed'"
+            >
+              {{
+                doc.status === 'processing'
+                  ? 'Processing'
+                  : doc.status === 'ready'
+                    ? 'Ready'
+                    : 'Failed'
+              }}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt>Pages</dt>
+          <dd>{{ doc.page_count ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>Chunks</dt>
+          <dd>{{ doc.chunk_count ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>Size</dt>
+          <dd>{{ formatSize(doc.size_bytes) }}</dd>
+        </div>
+        <div>
+          <dt>Uploaded</dt>
+          <dd>{{ doc.created_at | date: 'medium' }}</dd>
+        </div>
+      </dl>
+    </article>
+
+    @if (doc.status === 'ready' && (doc.page_count ?? 0) > 0) {
+      <section class="preview-card" aria-label="Document page preview">
+        <header class="preview-header">
+          <h2>Page Text Preview</h2>
+          <div class="preview-controls">
+            <button
+              type="button"
+              class="btn-secondary"
+              (click)="previousPage(doc.id)"
+              [disabled]="currentPage <= 1 || (pagePreviewLoading$ | async)"
+            >
+              Previous
+            </button>
+            <span class="page-counter">
+              Page {{ currentPage }} of {{ doc.page_count }}
+            </span>
+            <button
+              type="button"
+              class="btn-secondary"
+              (click)="nextPage(doc.id, doc.page_count ?? 1)"
+              [disabled]="currentPage >= (doc.page_count ?? 1) || (pagePreviewLoading$ | async)"
+            >
+              Next
+            </button>
+          </div>
+        </header>
+
+        @if (pagePreviewError$ | async; as pageError) {
+          <app-alert-banner variant="error" [message]="pageError" />
+          <button
+            type="button"
+            class="btn-secondary"
+            (click)="loadPage(doc.id, currentPage)"
+          >
+            Retry
+          </button>
+        } @else if (pagePreviewLoading$ | async) {
+          <div class="preview-loading">
+            <app-loading-spinner label="Loading page text..." />
+          </div>
+        } @else {
+          @if (pagePreview$ | async; as preview) {
+            @if (preview.text) {
+              <pre class="page-text">{{ preview.text }}</pre>
+            } @else {
+              <p class="empty-page">No extractable text on this page.</p>
+            }
+          }
+        }
+      </section>
+    }
+
+    @if (showConfirmDelete) {
+      <app-confirm-dialog
+        title="Delete document"
+        [message]="'Delete ' + doc.title + '? This cannot be undone.'"
+        confirmLabel="Delete"
+        [busy]="(deletingId$ | async) === doc.id"
+        (confirmed)="confirmDelete(doc.id)"
+        (cancelled)="cancelDelete()"
+      />
+    }
+    }
+  }
+</section>

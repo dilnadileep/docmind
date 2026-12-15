@@ -21,6 +21,12 @@ export const routes: Routes = [
       import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
   },
   {
+    path: 'documents',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/documents/documents.routes').then((m) => m.DOCUMENTS_ROUTES),
+  },
+  {
     path: '**',
     redirectTo: 'dashboard',
   },

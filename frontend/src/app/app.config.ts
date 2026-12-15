@@ -7,13 +7,18 @@ import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { AuthEffects } from './store/auth/auth.effects';
 import { AUTH_FEATURE_KEY, authReducer } from './store/auth/auth.reducer';
+import { DocumentsEffects } from './store/documents/documents.effects';
+import { DOCUMENTS_FEATURE_KEY, documentsReducer } from './store/documents/documents.reducer';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor])),
-    provideStore({ [AUTH_FEATURE_KEY]: authReducer }),
-    provideEffects([AuthEffects]),
+    provideStore({
+      [AUTH_FEATURE_KEY]: authReducer,
+      [DOCUMENTS_FEATURE_KEY]: documentsReducer,
+    }),
+    provideEffects([AuthEffects, DocumentsEffects]),
   ],
 };

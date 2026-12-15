@@ -1,0 +1,102 @@
+<div class="modal-backdrop" role="presentation" (click)="onClose()">
+  <div
+    class="upload-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="upload-dialog-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <h2 id="upload-dialog-title">Upload PDF Document</h2>
+      <button
+        type="button"
+        class="close-btn"
+        (click)="onClose()"
+        [disabled]="uploading$ | async"
+        aria-label="Close upload dialog"
+      >
+        ×
+      </button>
+    </div>
+
+    @if (validationError) {
+      <app-alert-banner variant="error" [message]="validationError" />
+    }
+
+    @if (uploadError$ | async; as apiError) {
+      <app-alert-banner variant="error" [message]="apiError" />
+    }
+
+    <div
+      class="drop-zone"
+      [class.drag-over]="isDragOver"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <p class="drop-title">Drag and drop your PDF here</p>
+      <p class="drop-subtitle">Maximum size: 10 MB (.pdf only)</p>
+      <label class="file-picker-label">
+        Choose file
+        <input
+          type="file"
+          accept=".pdf,application/pdf"
+          class="sr-only-input"
+          (change)="onFileSelected($event)"
+          [disabled]="uploading$ | async"
+        />
+      </label>
+
+      @if (selectedFile) {
+        <p class="selected-file">
+          Selected: <strong>{{ selectedFile.name }}</strong> ({{ formatBytes(selectedFile.size) }})
+        </p>
+      }
+    </div>
+
+    <div class="form-field title-field">
+      <label for="document-title">Document title (optional)</label>
+      <input
+        id="document-title"
+        type="text"
+        [formControl]="titleControl"
+        placeholder="Defaults to filename"
+        maxlength="255"
+      />
+    </div>
+
+    @if (uploading$ | async) {
+      <div class="progress-wrap" aria-live="polite">
+        <div class="progress-header">
+          <span>Uploading...</span>
+          <span>{{ uploadProgress$ | async }}%</span>
+        </div>
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            [style.width.%]="(uploadProgress$ | async) ?? 0"
+          ></div>
+        </div>
+      </div>
+    }
+
+    <div class="modal-actions">
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="onClose()"
+        [disabled]="uploading$ | async"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="btn-upload"
+        (click)="onUpload()"
+        [disabled]="!selectedFile || !!validationError || (uploading$ | async)"
+      >
+        {{ (uploading$ | async) ? 'Uploading...' : 'Upload' }}
+      </button>
+    </div>
+  </div>
+</div>

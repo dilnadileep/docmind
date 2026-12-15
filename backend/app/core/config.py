@@ -15,11 +15,25 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 15
     refresh_token_expire_days: int = 7
 
+    max_upload_mb: int = 10
+    max_pages: int = 300
+    storage_dir: str = "./storage"
+
+    embedding_model_name: str = "BAAI/bge-small-en-v1.5"
+    embedding_dimension: int = 384
+    embedding_cache_dir: str = "./models_cache"
+    embedding_batch_size: int = 32
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @property
+    def max_upload_bytes(self) -> int:
+        """Return maximum allowed upload size in bytes."""
+        return self.max_upload_mb * 1024 * 1024
 
     @property
     def cors_origin_list(self) -> list[str]:

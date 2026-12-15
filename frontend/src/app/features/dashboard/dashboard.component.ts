@@ -1,5 +1,6 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { AlertBannerComponent } from '../../shared/components/alert-banner/alert-banner.component';
 import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
@@ -13,7 +14,7 @@ import {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [AsyncPipe, AlertBannerComponent, LoadingSpinnerComponent],
+  imports: [AsyncPipe, RouterLink, AlertBannerComponent, LoadingSpinnerComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })
@@ -26,9 +27,5 @@ export class DashboardComponent {
 
   retryLoadUser(): void {
     this.store.dispatch(AuthActions.loadCurrentUser({}));
-  }
-
-  onLogout(): void {
-    this.store.dispatch(AuthActions.logout());
   }
 }

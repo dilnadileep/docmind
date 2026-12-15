@@ -1,0 +1,50 @@
+<nav class="navbar" aria-label="Primary navigation">
+  <div class="navbar-inner">
+    <a routerLink="/dashboard" class="brand" (click)="closeMobileMenu()">DocMind</a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      (click)="toggleMobileMenu()"
+      [attr.aria-expanded]="mobileMenuOpen"
+      aria-label="Toggle navigation menu"
+    >
+      <span class="hamburger-bar"></span>
+      <span class="hamburger-bar"></span>
+      <span class="hamburger-bar"></span>
+    </button>
+
+    <div class="nav-links" [class.open]="mobileMenuOpen">
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="active"
+        class="nav-link"
+        (click)="closeMobileMenu()"
+      >
+        Dashboard
+      </a>
+      <a
+        routerLink="/documents"
+        routerLinkActive="active"
+        class="nav-link"
+        (click)="closeMobileMenu()"
+      >
+        Documents
+      </a>
+
+      <div class="nav-actions">
+        @if (user$ | async; as user) {
+          <span class="user-pill">{{ user.full_name || user.email }}</span>
+        }
+        <button
+          type="button"
+          class="btn-secondary logout-btn"
+          (click)="onLogout()"
+          [disabled]="loading$ | async"
+        >
+          Logout
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
