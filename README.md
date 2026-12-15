@@ -2,6 +2,11 @@
 
 Full-stack RAG application where users upload PDFs and ask questions with cited answers.
 
+## Screenshots
+
+![Login page (Angular, reactive forms, NgRx)](docs/screenshots/login-page.png)
+*Login page (Angular, reactive forms, NgRx)*
+
 ## Tech Stack
 
 - **Frontend:** Angular (standalone components, RxJS, NgRx, strict TypeScript)
@@ -65,10 +70,18 @@ docmind_project/
 cp .env.example .env
 ```
 
-2. Start all services with Docker Compose:
+2. Build and start all services with Docker Compose:
 
 ```bash
-docker compose up --build
+docker compose up -d --build
+```
+
+*(Omit `--build` on subsequent starts with `docker compose up -d`, or omit `-d` to stream logs in the foreground.)*
+
+3. Apply database migrations:
+
+```bash
+docker compose exec backend alembic upgrade head
 ```
 
 Services will be available at:
@@ -78,10 +91,13 @@ Services will be available at:
 - API Docs (Swagger): `http://localhost:8000/docs`
 - PostgreSQL (`pgvector`): `localhost:5432`
 
-To stop the services:
+Useful Docker commands:
 
 ```bash
-docker compose down
+docker compose ps                         # Check container status
+docker compose logs -f                    # Stream logs
+docker compose exec backend pytest -v     # Run backend tests
+docker compose down                       # Stop and remove containers
 ```
 
 ## Local Development (Without Docker for App Servers)
@@ -124,6 +140,13 @@ Run frontend tests:
 cd frontend
 npm test
 ```
+
+## Features done so far
+
+- [x] Backend JWT authentication (register, login, refresh with rotation, logout)
+- [x] Frontend login and register pages
+- [x] Auth guards and interceptor
+- [x] 13 backend tests and 23 frontend tests passing
 
 ## Features (Planned)
 
