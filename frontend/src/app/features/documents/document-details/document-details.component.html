@@ -19,14 +19,30 @@
           <h1>{{ doc.title }}</h1>
           <p class="filename">{{ doc.filename }}</p>
         </div>
-        <button
-          type="button"
-          class="btn-danger"
-          (click)="requestDelete()"
-          [disabled]="(deletingId$ | async) === doc.id"
-        >
-          Delete
-        </button>
+        <div class="header-actions">
+          @if (doc.status === 'ready') {
+            <a [routerLink]="['/documents', doc.id, 'chat']" class="btn-chat-link">
+              Chat with this document
+            </a>
+          } @else {
+            <button
+              type="button"
+              class="btn-chat-disabled"
+              disabled
+              title="Document must be ready before chatting"
+            >
+              Chat with this document
+            </button>
+          }
+          <button
+            type="button"
+            class="btn-danger"
+            (click)="requestDelete()"
+            [disabled]="(deletingId$ | async) === doc.id"
+          >
+            Delete
+          </button>
+        </div>
       </header>
 
       @if (doc.status === 'failed') {

@@ -90,6 +90,18 @@
                   </span>
                 </td>
                 <td class="actions-cell">
+                  @if (doc.status === 'ready') {
+                    <a [routerLink]="['/documents', doc.id, 'chat']" class="btn-link">Chat</a>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn-link-disabled"
+                      disabled
+                      title="Document must be ready before chatting"
+                    >
+                      Chat
+                    </button>
+                  }
                   <a [routerLink]="['/documents', doc.id]" class="btn-link">Open</a>
                   <button
                     type="button"
@@ -132,6 +144,18 @@
               <span>{{ formatSize(doc.size_bytes) }}</span>
             </div>
             <div class="doc-card-actions">
+              @if (doc.status === 'ready') {
+                <a [routerLink]="['/documents', doc.id, 'chat']" class="btn-secondary">Chat</a>
+              } @else {
+                <button
+                  type="button"
+                  class="btn-secondary"
+                  disabled
+                  title="Document must be ready before chatting"
+                >
+                  Chat
+                </button>
+              }
               <a [routerLink]="['/documents', doc.id]" class="btn-secondary">Open</a>
               <button
                 type="button"

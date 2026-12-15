@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, ParamMap, convertToParamMap, provideRouter } from '@angular/router';
 import { Store, provideStore } from '@ngrx/store';
+import { BehaviorSubject } from 'rxjs';
 import { DocumentItem } from '../../../core/models/document.model';
 import { DocumentsActions } from '../../../store/documents/documents.actions';
 import {
@@ -13,6 +14,7 @@ describe('DocumentDetailsComponent', () => {
   let fixture: ComponentFixture<DocumentDetailsComponent>;
   let component: DocumentDetailsComponent;
   let store: Store;
+  let queryParamMap$: BehaviorSubject<ParamMap>;
 
   const readyDocument: DocumentItem = {
     id: 'doc-1',
@@ -28,6 +30,8 @@ describe('DocumentDetailsComponent', () => {
   };
 
   beforeEach(async () => {
+    queryParamMap$ = new BehaviorSubject<ParamMap>(convertToParamMap({}));
+
     await TestBed.configureTestingModule({
       imports: [DocumentDetailsComponent],
       providers: [
@@ -39,6 +43,7 @@ describe('DocumentDetailsComponent', () => {
             snapshot: {
               paramMap: convertToParamMap({ id: 'doc-1' }),
             },
+            queryParamMap: queryParamMap$.asObservable(),
           },
         },
       ],
@@ -79,6 +84,19 @@ describe('DocumentDetailsComponent', () => {
     expect(text).toContain('Page one extracted text');
 
     component.nextPage('doc-1', 3);
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      DocumentsActions.loadDocumentPage({ documentId: 'doc-1', pageNumber: 2 }),
+    );
+  });
+
+  it('should open the requested page when page query parameter is provided', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    queryParamMap$.next(convertToParamMap({ page: '2' }));
+
+    store.dispatch(DocumentsActions.loadDocumentSuccess({ document: readyDocument }));
+    fixture.detectChanges();
+
+    expect(component.currentPage).toBe(2);
     expect(dispatchSpy).toHaveBeenCalledWith(
       DocumentsActions.loadDocumentPage({ documentId: 'doc-1', pageNumber: 2 }),
     );

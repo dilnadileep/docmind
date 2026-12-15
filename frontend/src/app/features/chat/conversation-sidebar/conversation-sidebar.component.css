@@ -1,0 +1,125 @@
+.sidebar-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.sidebar-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 0.75rem;
+}
+
+.sidebar-header h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: #0f172a;
+}
+
+.new-conv-btn {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.new-conv-btn:hover {
+  background: #dbeafe;
+}
+
+.new-conv-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.sidebar-loading,
+.empty-convs {
+  font-size: 0.86rem;
+  color: #64748b;
+  padding: 0.5rem 0;
+}
+
+.conv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.conv-item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+
+.conv-item.active {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.conv-select-btn {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0.55rem 0.6rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.conv-select-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  border-radius: 6px;
+}
+
+.conv-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #0f172a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conv-date {
+  font-size: 0.74rem;
+  color: #64748b;
+}
+
+.conv-delete-btn {
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  padding: 0.4rem 0.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.conv-delete-btn:hover:not(:disabled) {
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+.conv-delete-btn:focus-visible {
+  outline: 2px solid #dc2626;
+}

@@ -7,6 +7,8 @@ import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { AuthEffects } from './store/auth/auth.effects';
 import { AUTH_FEATURE_KEY, authReducer } from './store/auth/auth.reducer';
+import { ChatEffects } from './store/chat/chat.effects';
+import { CHAT_FEATURE_KEY, chatReducer } from './store/chat/chat.reducer';
 import { DocumentsEffects } from './store/documents/documents.effects';
 import { DOCUMENTS_FEATURE_KEY, documentsReducer } from './store/documents/documents.reducer';
 
@@ -18,7 +20,8 @@ export const appConfig: ApplicationConfig = {
     provideStore({
       [AUTH_FEATURE_KEY]: authReducer,
       [DOCUMENTS_FEATURE_KEY]: documentsReducer,
+      [CHAT_FEATURE_KEY]: chatReducer,
     }),
-    provideEffects([AuthEffects, DocumentsEffects]),
+    provideEffects([AuthEffects, DocumentsEffects, ChatEffects]),
   ],
 };

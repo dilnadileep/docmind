@@ -1,0 +1,34 @@
+<div class="chat-input-box">
+  <label for="chat-question-input" class="sr-only">Ask a question about this document</label>
+  <textarea
+    #questionInput
+    id="chat-question-input"
+    rows="1"
+    [(ngModel)]="value"
+    (input)="onInput()"
+    (keydown)="onKeydown($event)"
+    [disabled]="sending() || disabled()"
+    placeholder="Ask a question about this document... (Enter to send, Shift+Enter for new line)"
+    aria-label="Ask a question about this document"
+  ></textarea>
+
+  <div class="input-footer">
+    <span
+      class="char-counter"
+      [class.near-limit]="isNearLimit"
+      aria-live="polite"
+    >
+      {{ value.length }} / {{ maxLength }}
+    </span>
+
+    <button
+      type="button"
+      class="send-btn"
+      (click)="onSend()"
+      [disabled]="!canSend"
+      aria-label="Send question"
+    >
+      {{ sending() ? 'Sending...' : 'Send' }}
+    </button>
+  </div>
+</div>

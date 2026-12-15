@@ -1,0 +1,49 @@
+<aside class="sidebar-panel" aria-label="Conversations">
+  <div class="sidebar-header">
+    <h2>Conversations</h2>
+    <button
+      type="button"
+      class="new-conv-btn"
+      (click)="newConversation.emit()"
+    >
+      + New conversation
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="sidebar-loading">
+      <app-loading-spinner label="Loading conversations..." />
+    </div>
+  } @else if (conversations().length === 0) {
+    <p class="empty-convs">No conversations yet. Ask a question to start one.</p>
+  } @else {
+    <ul class="conv-list">
+      @for (conv of conversations(); track conv.id) {
+        <li
+          class="conv-item"
+          [class.active]="conv.id === selectedConversationId()"
+        >
+          <button
+            type="button"
+            class="conv-select-btn"
+            (click)="selectConversation.emit(conv.id)"
+            [attr.aria-current]="conv.id === selectedConversationId() ? 'true' : null"
+          >
+            <span class="conv-title">{{ conv.title || 'New conversation' }}</span>
+            <span class="conv-date">{{ conv.created_at | date: 'short' }}</span>
+          </button>
+          <button
+            type="button"
+            class="conv-delete-btn"
+            (click)="deleteConversation.emit(conv)"
+            [disabled]="deletingConversationId() === conv.id"
+            [attr.aria-label]="'Delete conversation ' + (conv.title || 'New conversation')"
+            title="Delete conversation"
+          >
+            🗑
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</aside>

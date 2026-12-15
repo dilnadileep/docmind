@@ -10,6 +10,22 @@ export const DOCUMENTS_ROUTES: Routes = [
     title: 'Documents — DocMind',
   },
   {
+    path: ':documentId/chat/:conversationId',
+    loadComponent: () =>
+      import('../chat/chat-page/chat-page.component').then(
+        (m) => m.ChatPageComponent,
+      ),
+    title: 'Chat — DocMind',
+  },
+  {
+    path: ':documentId/chat',
+    loadComponent: () =>
+      import('../chat/chat-page/chat-page.component').then(
+        (m) => m.ChatPageComponent,
+      ),
+    title: 'Chat — DocMind',
+  },
+  {
     path: ':id',
     loadComponent: () =>
       import('./document-details/document-details.component').then(

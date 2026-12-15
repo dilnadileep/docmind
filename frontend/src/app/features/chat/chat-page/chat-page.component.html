@@ -1,0 +1,168 @@
+<section class="chat-shell">
+  <div class="mobile-toolbar">
+    <button
+      type="button"
+      class="btn-secondary"
+      (click)="toggleMobileSidebar()"
+      [attr.aria-expanded]="mobileSidebarOpen"
+    >
+      Conversations
+    </button>
+    <button
+      type="button"
+      class="btn-secondary"
+      (click)="toggleMobileInfo()"
+      [attr.aria-expanded]="mobileInfoOpen"
+    >
+      Document Info
+    </button>
+  </div>
+
+  <div class="chat-grid">
+    <div class="left-drawer" [class.mobile-open]="mobileSidebarOpen">
+      <app-conversation-sidebar
+        [conversations]="(conversations$ | async) ?? []"
+        [selectedConversationId]="selectedConversationId$ | async"
+        [loading]="(loadingConversations$ | async) ?? false"
+        [deletingConversationId]="deletingConversationId$ | async"
+        (newConversation)="onNewConversation()"
+        (selectConversation)="onSelectConversation($event)"
+        (deleteConversation)="requestDeleteConversation($event)"
+      />
+    </div>
+
+    <main class="chat-center">
+      @if (error$ | async; as error) {
+        <div class="error-box">
+          <app-alert-banner variant="error" [message]="error.message" />
+          @if (error.kind === 'unavailable' && (lastFailedQuestion$ | async)) {
+            <button
+              type="button"
+              class="btn-secondary retry-btn"
+              (click)="onRetryLastQuestion()"
+              [disabled]="sending$ | async"
+            >
+              Retry
+            </button>
+          } @else if (error.kind === 'not_ready' || error.kind === 'not_found') {
+            <a routerLink="/documents" class="back-docs-link">← Back to Documents</a>
+          }
+        </div>
+      }
+
+      @if ((error$ | async)?.kind !== 'not_found' && (error$ | async)?.kind !== 'not_ready') {
+        <div
+          #threadContainer
+          class="message-thread"
+          aria-live="polite"
+          (scroll)="onThreadScroll()"
+        >
+          @if (loadingMessages$ | async) {
+            <div class="thread-loading">
+              <app-loading-spinner label="Loading messages..." />
+            </div>
+          } @else if (((messages$ | async)?.length ?? 0) === 0) {
+            <div class="empty-thread">
+              <h2>Ask DocMind about this document</h2>
+              <p>Start a conversation or try one of these example questions:</p>
+              <div class="example-chips">
+                @for (prompt of examplePrompts; track prompt) {
+                  <button
+                    type="button"
+                    class="example-chip"
+                    (click)="onSendQuestion(prompt)"
+                    [disabled]="sending$ | async"
+                  >
+                    {{ prompt }}
+                  </button>
+                }
+              </div>
+            </div>
+          } @else {
+            @for (msg of messages$ | async; track msg.id) {
+              <article
+                class="message-row"
+                [class.user-row]="msg.role === 'user'"
+                [class.assistant-row]="msg.role === 'assistant'"
+              >
+                <div class="message-bubble">
+                  <div class="message-meta">
+                    <span class="role-label">{{ msg.role === 'user' ? 'You' : 'DocMind' }}</span>
+                    <span class="time-label">{{ msg.created_at | date: 'shortTime' }}</span>
+                  </div>
+                  <div class="message-content">{{ msg.content }}</div>
+
+                  @if (msg.role === 'assistant' && msg.sources && msg.sources.length > 0) {
+                    <app-message-sources
+                      [documentId]="currentDocumentId"
+                      [sources]="msg.sources"
+                    />
+                  }
+                </div>
+              </article>
+            }
+
+            @if (sending$ | async) {
+              <article class="message-row assistant-row" aria-label="DocMind is typing">
+                <div class="message-bubble typing-bubble">
+                  <span class="typing-dot"></span>
+                  <span class="typing-dot"></span>
+                  <span class="typing-dot"></span>
+                </div>
+              </article>
+            }
+          }
+        </div>
+
+        <app-chat-input
+          [sending]="(sending$ | async) ?? false"
+          [disabled]="(loadingDocument$ | async) ?? false"
+          (submitted)="onSendQuestion($event)"
+        />
+      }
+    </main>
+
+    <aside class="right-drawer" [class.mobile-open]="mobileInfoOpen" aria-label="Document info">
+      <div class="info-card">
+        <h2>Document Info</h2>
+        @if (loadingDocument$ | async) {
+          <app-loading-spinner label="Loading document..." />
+        } @else {
+          @if (document$ | async; as doc) {
+            <h3 class="info-title">{{ doc.title }}</h3>
+            <dl class="info-meta">
+              <div>
+                <dt>Pages</dt>
+                <dd>{{ doc.page_count ?? '—' }}</dd>
+              </div>
+              <div>
+                <dt>Chunks</dt>
+                <dd>{{ doc.chunk_count ?? '—' }}</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>{{ doc.status }}</dd>
+              </div>
+            </dl>
+            <a [routerLink]="['/documents', doc.id]" class="details-link">
+              View document details →
+            </a>
+          } @else {
+            <p class="empty-info">Document details unavailable.</p>
+          }
+        }
+      </div>
+    </aside>
+  </div>
+
+  @if (conversationPendingDelete) {
+    <app-confirm-dialog
+      title="Delete conversation"
+      [message]="'Delete ' + (conversationPendingDelete.title || 'this conversation') + '? This cannot be undone.'"
+      confirmLabel="Delete"
+      [busy]="(deletingConversationId$ | async) === conversationPendingDelete.id"
+      (confirmed)="confirmDeleteConversation()"
+      (cancelled)="cancelDeleteConversation()"
+    />
+  }
+</section>

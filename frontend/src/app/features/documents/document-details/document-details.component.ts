@@ -2,7 +2,7 @@ import { AsyncPipe, DatePipe } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { Subscription, distinctUntilChanged, filter } from 'rxjs';
+import { Subscription, combineLatest, distinctUntilChanged, filter } from 'rxjs';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
@@ -55,16 +55,23 @@ export class DocumentDetailsComponent implements OnInit, OnDestroy {
     }
 
     this.subscriptions.add(
-      this.document$
-        .pipe(
+      combineLatest([
+        this.document$.pipe(
           filter((doc): doc is NonNullable<typeof doc> => doc !== null),
           distinctUntilChanged((a, b) => a.id === b.id && a.status === b.status),
-        )
-        .subscribe((doc) => {
-          if (doc.status === 'ready' && (doc.page_count ?? 0) > 0) {
-            this.loadPage(doc.id, 1);
-          }
-        }),
+        ),
+        this.route.queryParamMap,
+      ]).subscribe(([doc, queryParams]) => {
+        if (doc.status === 'ready' && (doc.page_count ?? 0) > 0) {
+          const rawPage = Number(queryParams.get('page'));
+          const maxPages = doc.page_count ?? 1;
+          const targetPage =
+            Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= maxPages
+              ? rawPage
+              : 1;
+          this.loadPage(doc.id, targetPage);
+        }
+      }),
     );
   }
 

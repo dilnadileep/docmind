@@ -1,0 +1,21 @@
+@if (sources().length > 0) {
+  <div class="sources-section" aria-label="Cited sources">
+    <div class="sources-label">Sources</div>
+    <div class="sources-list">
+      @for (source of sources(); track source.chunk_id) {
+        <button
+          type="button"
+          class="source-chip"
+          (click)="openSource(source.page_number)"
+          [attr.aria-label]="'Open page ' + source.page_number + ' in document details'"
+        >
+          <div class="source-chip-header">
+            <span class="source-page">Page {{ source.page_number }}</span>
+            <span class="source-score">{{ formatRelevance(source.score) }}% match</span>
+          </div>
+          <p class="source-snippet">{{ source.snippet }}</p>
+        </button>
+      }
+    </div>
+  </div>
+}
