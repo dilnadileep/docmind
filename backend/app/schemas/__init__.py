@@ -3,10 +3,17 @@
 from app.schemas.auth import (
     LoginRequest,
     LogoutRequest,
-    MessageResponse,
+    MessageResponse as AuthMessageResponse,
     RefreshRequest,
     RegisterRequest,
     TokenResponse,
+)
+from app.schemas.conversation import (
+    ConversationCreateRequest,
+    ConversationResponse,
+    MessageCreateRequest,
+    MessageResponse,
+    MessageSource,
 )
 from app.schemas.document import (
     DocumentListResponse,
@@ -16,12 +23,17 @@ from app.schemas.document import (
 from app.schemas.user import UserResponse
 
 __all__ = [
+    "AuthMessageResponse",
+    "ConversationCreateRequest",
+    "ConversationResponse",
     "DocumentListResponse",
     "DocumentPageResponse",
     "DocumentResponse",
     "LoginRequest",
     "LogoutRequest",
+    "MessageCreateRequest",
     "MessageResponse",
+    "MessageSource",
     "RefreshRequest",
     "RegisterRequest",
     "TokenResponse",

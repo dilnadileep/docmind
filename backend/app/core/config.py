@@ -24,6 +24,15 @@ class Settings(BaseSettings):
     embedding_cache_dir: str = "./models_cache"
     embedding_batch_size: int = 32
 
+    llm_provider: str = "none"
+    llm_model: str = "gemini-2.5-flash"
+    llm_api_key: str = ""
+    llm_timeout_seconds: int = 30
+    llm_max_output_tokens: int = 800
+    rag_top_k: int = 5
+    rag_min_score: float = 0.45
+    chat_rate_limit_per_minute: int = 20
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

@@ -12,6 +12,7 @@ from app.db.base import Base
 
 if TYPE_CHECKING:
     from app.models.chunk import Chunk
+    from app.models.conversation import Conversation
     from app.models.user import User
 
 
@@ -55,6 +56,10 @@ class Document(Base):
 
     user: Mapped["User"] = relationship(back_populates="documents")
     chunks: Mapped[list["Chunk"]] = relationship(
+        back_populates="document",
+        cascade="all, delete-orphan",
+    )
+    conversations: Mapped[list["Conversation"]] = relationship(
         back_populates="document",
         cascade="all, delete-orphan",
     )
