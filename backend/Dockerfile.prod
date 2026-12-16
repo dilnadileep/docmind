@@ -2,11 +2,18 @@ FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    WEB_CONCURRENCY=1
+    WEB_CONCURRENCY=1 \
+    HOME=/home/appuser \
+    STORAGE_DIR=/data/documents \
+    EMBEDDING_CACHE_DIR=/data/models \
+    HF_HOME=/data/models/huggingface \
+    XDG_CACHE_HOME=/data/models/.cache \
+    HF_HUB_DISABLE_XET=1
 
 WORKDIR /app
 
-RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
+RUN addgroup --system appgroup \
+    && adduser --system --ingroup appgroup --home /home/appuser appuser
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
@@ -18,8 +25,8 @@ COPY docker-entrypoint.sh ./docker-entrypoint.sh
 
 RUN sed -i 's/\r$//' /app/docker-entrypoint.sh \
     && chmod +x /app/docker-entrypoint.sh \
-    && mkdir -p /app/storage /app/models_cache \
-    && chown -R appuser:appgroup /app
+    && mkdir -p /home/appuser /data/documents /data/models/huggingface /data/models/.cache \
+    && chown -R appuser:appgroup /app /home/appuser /data
 
 USER appuser
 

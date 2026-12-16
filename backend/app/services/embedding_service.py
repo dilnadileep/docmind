@@ -3,12 +3,15 @@
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from functools import lru_cache
+import logging
 from pathlib import Path
 import threading
 
 from fastembed import TextEmbedding
 
 from app.core.config import settings
+
+logger = logging.getLogger(__name__)
 
 
 class EmbeddingService(ABC):
@@ -45,11 +48,21 @@ class FastEmbedService(EmbeddingService):
         if self._model is None:
             with self._lock:
                 if self._model is None:
-                    Path(self.cache_dir).mkdir(parents=True, exist_ok=True)
-                    self._model = TextEmbedding(
-                        model_name=self.model_name,
-                        cache_dir=self.cache_dir,
-                    )
+                    try:
+                        Path(self.cache_dir).mkdir(parents=True, exist_ok=True)
+                        self._model = TextEmbedding(
+                            model_name=self.model_name,
+                            cache_dir=self.cache_dir,
+                        )
+                    except Exception as exc:
+                        logger.error(
+                            "Failed to load embedding model '%s' from cache_dir '%s': %s: %s",
+                            self.model_name,
+                            self.cache_dir,
+                            type(exc).__name__,
+                            exc,
+                        )
+                        raise
         return self._model
 
     def embed_texts(self, texts: Sequence[str]) -> list[list[float]]:

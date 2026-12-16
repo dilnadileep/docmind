@@ -33,15 +33,19 @@ services:
       - .env.production
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      STORAGE_DIR: /app/storage
-      EMBEDDING_CACHE_DIR: /app/models_cache
+      HOME: /home/appuser
+      STORAGE_DIR: /data/documents
+      EMBEDDING_CACHE_DIR: /data/models
+      HF_HOME: /data/models/huggingface
+      XDG_CACHE_HOME: /data/models/.cache
+      HF_HUB_DISABLE_XET: "1"
       # Safe ONLY because backend and frontend/nginx have no public host ports;
       # all external traffic enters through Caddy, which overwrites X-Forwarded-For.
       TRUST_PROXY_HEADERS: "true"
       WEB_CONCURRENCY: ${WEB_CONCURRENCY:-1}
     volumes:
-      - documents_storage:/app/storage
-      - models_cache:/app/models_cache
+      - documents_storage:/data/documents
+      - models_cache:/data/models
     depends_on:
       postgres:
         condition: service_healthy
