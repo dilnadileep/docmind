@@ -5,11 +5,13 @@ from app.services import (
     chunk_service,
     chunking,
     conversation_service,
+    dashboard_service,
     document_processor,
     document_service,
     embedding_service,
     llm_client,
     rag_service,
+    user_service,
 )
 
 __all__ = [
@@ -17,9 +19,11 @@ __all__ = [
     "chunk_service",
     "chunking",
     "conversation_service",
+    "dashboard_service",
     "document_processor",
     "document_service",
     "embedding_service",
     "llm_client",
     "rag_service",
+    "user_service",
 ]

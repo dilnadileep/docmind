@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     rag_top_k: int = 5
     rag_min_score: float = 0.45
     chat_rate_limit_per_minute: int = 20
+    auth_rate_limit_per_minute: int = 10
+    trust_proxy_headers: bool = False
 
     model_config = SettingsConfigDict(
         env_file=".env",

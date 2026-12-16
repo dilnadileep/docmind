@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 import app.models  # noqa: F401 - ensure all ORM tables are registered
+from app.core.rate_limit import reset_rate_limiter
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app as fastapi_app
@@ -51,7 +52,9 @@ def client(db_session: Session) -> Generator[TestClient, None, None]:
     def _override_get_db() -> Generator[Session, None, None]:
         yield db_session
 
+    reset_rate_limiter()
     fastapi_app.dependency_overrides[get_db] = _override_get_db
     with TestClient(fastapi_app) as test_client:
         yield test_client
     fastapi_app.dependency_overrides.clear()
+    reset_rate_limiter()

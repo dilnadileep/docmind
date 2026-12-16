@@ -1,0 +1,135 @@
+<section class="profile-page">
+  <header class="profile-header">
+    <h1>Profile &amp; Account</h1>
+    <p class="subtitle">{{ email() }}</p>
+  </header>
+
+  <article class="profile-card">
+    <h2>Display Name</h2>
+    @if (nameSuccess(); as msg) {
+      <app-alert-banner variant="success" [message]="msg" />
+    }
+    @if (nameError(); as err) {
+      <app-alert-banner variant="error" [message]="err" />
+    }
+
+    <form [formGroup]="nameForm" (ngSubmit)="onSaveName()" novalidate>
+      <div class="form-field">
+        <label for="profile-full-name">Full name</label>
+        <input
+          id="profile-full-name"
+          type="text"
+          formControlName="fullName"
+          maxlength="100"
+          placeholder="Your display name"
+        />
+        @if (nameForm.controls.fullName.invalid && nameForm.controls.fullName.touched) {
+          <p class="field-error">Display name is required (1–100 characters).</p>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="btn-primary-inline"
+        [disabled]="nameForm.invalid || !nameForm.controls.fullName.value.trim() || savingName()"
+      >
+        {{ savingName() ? 'Saving...' : 'Save name' }}
+      </button>
+    </form>
+  </article>
+
+  <article class="profile-card">
+    <div class="card-title-row">
+      <h2>Change Password</h2>
+      <button
+        type="button"
+        class="btn-secondary btn-sm"
+        (click)="togglePasswordVisibility()"
+        [attr.aria-pressed]="showPasswords()"
+      >
+        {{ showPasswords() ? 'Hide passwords' : 'Show passwords' }}
+      </button>
+    </div>
+
+    @if (passwordSuccess(); as msg) {
+      <app-alert-banner variant="success" [message]="msg" />
+    }
+    @if (passwordError(); as err) {
+      <app-alert-banner variant="error" [message]="err" />
+    }
+
+    <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()" novalidate>
+      <div class="form-field">
+        <label for="current-password">Current password</label>
+        <input
+          id="current-password"
+          [type]="showPasswords() ? 'text' : 'password'"
+          formControlName="currentPassword"
+          autocomplete="current-password"
+        />
+        @if (
+          passwordForm.controls.currentPassword.invalid &&
+          passwordForm.controls.currentPassword.touched
+        ) {
+          <p class="field-error">Current password is required.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="new-password">New password</label>
+        <input
+          id="new-password"
+          [type]="showPasswords() ? 'text' : 'password'"
+          formControlName="newPassword"
+          autocomplete="new-password"
+        />
+        @if (passwordForm.controls.newPassword.invalid && passwordForm.controls.newPassword.touched) {
+          <p class="field-error">New password must be at least 8 characters.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="confirm-new-password">Confirm new password</label>
+        <input
+          id="confirm-new-password"
+          [type]="showPasswords() ? 'text' : 'password'"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+        />
+        @if (
+          passwordForm.hasError('passwordMismatch') &&
+          passwordForm.controls.confirmPassword.touched
+        ) {
+          <p class="field-error">Passwords do not match.</p>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="btn-primary-inline"
+        [disabled]="passwordForm.invalid || changingPassword()"
+      >
+        {{ changingPassword() ? 'Updating...' : 'Change password' }}
+      </button>
+    </form>
+  </article>
+
+  <article class="profile-card danger-card">
+    <h2>Danger Zone</h2>
+    <p class="danger-copy">
+      Permanently delete your account, uploaded PDFs, and chat history.
+    </p>
+    <button type="button" class="btn-danger" (click)="openDeleteDialog()">
+      Delete account
+    </button>
+  </article>
+
+  @if (showDeleteDialog()) {
+    <app-delete-account-dialog
+      [busy]="deletingAccount()"
+      [error]="deleteError()"
+      (confirmed)="onDeleteAccount($event)"
+      (cancelled)="closeDeleteDialog()"
+    />
+  }
+</section>

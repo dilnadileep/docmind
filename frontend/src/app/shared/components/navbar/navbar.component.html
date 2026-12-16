@@ -1,6 +1,6 @@
 <nav class="navbar" aria-label="Primary navigation">
   <div class="navbar-inner">
-    <a routerLink="/dashboard" class="brand" (click)="closeMobileMenu()">DocMind</a>
+    <a routerLink="/dashboard" class="brand" (click)="closeMenus()">DocMind</a>
 
     <button
       type="button"
@@ -19,7 +19,7 @@
         routerLink="/dashboard"
         routerLinkActive="active"
         class="nav-link"
-        (click)="closeMobileMenu()"
+        (click)="closeMenus()"
       >
         Dashboard
       </a>
@@ -27,23 +27,60 @@
         routerLink="/documents"
         routerLinkActive="active"
         class="nav-link"
-        (click)="closeMobileMenu()"
+        (click)="closeMenus()"
       >
         Documents
       </a>
 
       <div class="nav-actions">
-        @if (user$ | async; as user) {
-          <span class="user-pill">{{ user.full_name || user.email }}</span>
-        }
         <button
           type="button"
-          class="btn-secondary logout-btn"
-          (click)="onLogout()"
-          [disabled]="loading$ | async"
+          class="theme-toggle-btn"
+          (click)="onToggleTheme()"
+          [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+          [title]="themeService.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
         >
-          Logout
+          {{ themeService.theme() === 'dark' ? '☀ Light' : '🌙 Dark' }}
         </button>
+
+        <div class="user-menu-wrap">
+          <button
+            type="button"
+            class="user-menu-trigger"
+            (click)="toggleUserMenu()"
+            [attr.aria-expanded]="userMenuOpen"
+            aria-haspopup="menu"
+          >
+            @if (user$ | async; as user) {
+              <span>{{ user.full_name || user.email }}</span>
+            } @else {
+              <span>Account</span>
+            }
+            <span aria-hidden="true">▾</span>
+          </button>
+
+          @if (userMenuOpen) {
+            <div class="user-dropdown" role="menu">
+              <a
+                routerLink="/profile"
+                class="dropdown-item"
+                role="menuitem"
+                (click)="closeMenus()"
+              >
+                Profile
+              </a>
+              <button
+                type="button"
+                class="dropdown-item dropdown-danger"
+                role="menuitem"
+                (click)="onLogout()"
+                [disabled]="loading$ | async"
+              >
+                Logout
+              </button>
+            </div>
+          }
+        </div>
       </div>
     </div>
   </div>

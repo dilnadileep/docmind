@@ -104,6 +104,11 @@ export const authReducer = createReducer(
     error,
   })),
 
+  on(AuthActions.updateProfileSuccess, (state, { user }): AuthState => ({
+    ...state,
+    user,
+  })),
+
   on(AuthActions.refreshToken, (state): AuthState => ({
     ...state,
     loading: true,

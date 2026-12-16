@@ -209,13 +209,6 @@ export class ChatEffects {
             })
           : this.chatService.createConversation(documentId).pipe(
               map((created) => ({ id: created.id, created })),
-              tap(({ created }) => {
-                if (created) {
-                  void this.router.navigate(['/documents', documentId, 'chat', created.id], {
-                    replaceUrl: true,
-                  });
-                }
-              }),
             );
 
         return ensureConversation$.pipe(
@@ -258,6 +251,22 @@ export class ChatEffects {
         );
       }),
     ),
+  );
+
+  readonly afterLazyCreate$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(ChatActions.sendQuestionSuccess, ChatActions.sendQuestionFailure),
+        tap(({ documentId, createdConversation }) => {
+          if (createdConversation) {
+            void this.router.navigate(
+              ['/documents', documentId, 'chat', createdConversation.id],
+              { replaceUrl: true },
+            );
+          }
+        }),
+      ),
+    { dispatch: false },
   );
 
   readonly deleteConversation$ = createEffect(() =>

@@ -5,6 +5,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
+import { DialogA11yDirective } from '../../../shared/directives/dialog-a11y.directive';
 import { DocumentsActions } from '../../../store/documents/documents.actions';
 import {
   selectDocumentsUploadError,
@@ -35,7 +36,7 @@ export function validatePdfFile(file: File): string | null {
 @Component({
   selector: 'app-upload-dialog',
   standalone: true,
-  imports: [AsyncPipe, ReactiveFormsModule, AlertBannerComponent],
+  imports: [AsyncPipe, ReactiveFormsModule, AlertBannerComponent, DialogA11yDirective],
   templateUrl: './upload-dialog.component.html',
   styleUrl: './upload-dialog.component.css',
 })

@@ -1,0 +1,64 @@
+<div class="modal-backdrop" role="presentation" (click)="onCancel()">
+  <div
+    class="delete-modal"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    appDialogA11y
+    (escapePressed)="onCancel()"
+    aria-labelledby="delete-account-title"
+    (click)="$event.stopPropagation()"
+  >
+    <h2 id="delete-account-title">Delete account permanently</h2>
+    <p class="warning-copy">
+      This will permanently delete your account, all uploaded PDFs, extracted chunks,
+      and conversation history. This action cannot be undone.
+    </p>
+
+    @if (error(); as err) {
+      <app-alert-banner variant="error" [message]="err" />
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onConfirm()" novalidate>
+      <div class="form-field">
+        <label for="delete-confirm-text">Type <strong>DELETE</strong> to confirm</label>
+        <input
+          id="delete-confirm-text"
+          type="text"
+          formControlName="confirmText"
+          placeholder="DELETE"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="delete-account-password">Current password</label>
+        <input
+          id="delete-account-password"
+          type="password"
+          formControlName="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+        />
+      </div>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="onCancel()"
+          [disabled]="busy()"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="btn-danger"
+          [disabled]="!canConfirm"
+        >
+          {{ busy() ? 'Deleting account...' : 'Delete account' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

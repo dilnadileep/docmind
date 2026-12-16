@@ -3,6 +3,9 @@
     class="upload-modal"
     role="dialog"
     aria-modal="true"
+    tabindex="-1"
+    appDialogA11y
+    (escapePressed)="onClose()"
     aria-labelledby="upload-dialog-title"
     (click)="$event.stopPropagation()"
   >

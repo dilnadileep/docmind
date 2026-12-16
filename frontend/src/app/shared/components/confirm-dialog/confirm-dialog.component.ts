@@ -1,14 +1,20 @@
-import { Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { DialogA11yDirective } from '../../directives/dialog-a11y.directive';
 
 @Component({
   selector: 'app-confirm-dialog',
   standalone: true,
+  imports: [DialogA11yDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="modal-backdrop" role="presentation" (click)="onBackdropClick()">
       <div
         class="modal-card"
         role="dialog"
         aria-modal="true"
+        tabindex="-1"
+        appDialogA11y
+        (escapePressed)="onBackdropClick()"
         [attr.aria-labelledby]="'confirm-dialog-title'"
         (click)="$event.stopPropagation()"
       >

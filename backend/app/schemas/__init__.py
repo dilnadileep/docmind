@@ -15,17 +15,30 @@ from app.schemas.conversation import (
     MessageResponse,
     MessageSource,
 )
+from app.schemas.dashboard import (
+    DashboardSummaryResponse,
+    RecentConversationSummary,
+    RecentDocumentSummary,
+)
 from app.schemas.document import (
     DocumentListResponse,
     DocumentPageResponse,
     DocumentResponse,
 )
-from app.schemas.user import UserResponse
+from app.schemas.user import (
+    ChangePasswordRequest,
+    DeleteAccountRequest,
+    UpdateProfileRequest,
+    UserResponse,
+)
 
 __all__ = [
     "AuthMessageResponse",
+    "ChangePasswordRequest",
     "ConversationCreateRequest",
     "ConversationResponse",
+    "DashboardSummaryResponse",
+    "DeleteAccountRequest",
     "DocumentListResponse",
     "DocumentPageResponse",
     "DocumentResponse",
@@ -34,8 +47,11 @@ __all__ = [
     "MessageCreateRequest",
     "MessageResponse",
     "MessageSource",
+    "RecentConversationSummary",
+    "RecentDocumentSummary",
     "RefreshRequest",
     "RegisterRequest",
     "TokenResponse",
+    "UpdateProfileRequest",
     "UserResponse",
 ]

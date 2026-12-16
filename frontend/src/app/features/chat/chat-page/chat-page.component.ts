@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { Subscription, distinctUntilChanged, map } from 'rxjs';
+import { Subscription, distinctUntilChanged, map, withLatestFrom } from 'rxjs';
 import { Conversation } from '../../../core/models/chat.model';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
@@ -96,8 +96,9 @@ export class ChatPageComponent implements OnInit, OnDestroy {
             (a, b) =>
               a.documentId === b.documentId && a.conversationId === b.conversationId,
           ),
+          withLatestFrom(this.selectedConversationId$),
         )
-        .subscribe(({ documentId, conversationId }) => {
+        .subscribe(([{ documentId, conversationId }, activeConversationId]) => {
           const docChanged = this.currentDocumentId !== documentId;
           this.currentDocumentId = documentId;
           this.mobileSidebarOpen = false;
@@ -109,11 +110,11 @@ export class ChatPageComponent implements OnInit, OnDestroy {
             this.store.dispatch(
               ChatActions.initChatPage({ documentId, conversationId }),
             );
-          } else if (conversationId) {
+          } else if (conversationId && conversationId !== activeConversationId) {
             this.store.dispatch(
               ChatActions.selectConversation({ documentId, conversationId }),
             );
-          } else {
+          } else if (!conversationId && activeConversationId !== null) {
             this.store.dispatch(ChatActions.startNewConversation());
           }
         }),

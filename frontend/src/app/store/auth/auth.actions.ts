@@ -30,6 +30,10 @@ export const AuthActions = createActionGroup({
     'Load Current User Success': props<{ user: User; returnUrl?: string | null }>(),
     'Load Current User Failure': props<{ error: string }>(),
 
+    'Update Profile': props<{ fullName: string }>(),
+    'Update Profile Success': props<{ user: User }>(),
+    'Update Profile Failure': props<{ error: string }>(),
+
     'Refresh Token': emptyProps(),
     'Refresh Token Success': props<{ tokens: TokenResponse }>(),
     'Refresh Token Failure': props<{ error: string }>(),

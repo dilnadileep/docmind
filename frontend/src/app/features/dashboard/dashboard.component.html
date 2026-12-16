@@ -1,20 +1,142 @@
 <section class="dashboard-page">
-  <main class="dashboard-card">
-    @if (error$ | async; as error) {
-      <app-alert-banner variant="error" [message]="error" />
-      <button type="button" class="btn-secondary" (click)="retryLoadUser()">
-        Retry
-      </button>
-    }
+  <header class="dashboard-hero">
+    <div>
+      @if (user$ | async; as user) {
+        <h1>Welcome, {{ user.full_name || user.email }}</h1>
+        <p class="subtitle">Here is an overview of your documents and RAG conversations.</p>
+      } @else {
+        <h1>Dashboard</h1>
+      }
+    </div>
+    <button type="button" class="btn-upload-hero" (click)="openUploadDialog()">
+      + Upload document
+    </button>
+  </header>
 
-    @if (user$ | async; as user) {
-      <h1>Welcome, {{ user.full_name || user.email }}</h1>
-      <p class="subtitle">Signed in as {{ user.email }}</p>
-      <div class="dashboard-actions">
-        <a routerLink="/documents" class="btn-primary-link">Go to Documents</a>
+  @if (error$ | async; as error) {
+    <div class="error-state">
+      <app-alert-banner variant="error" [message]="error" />
+      <button type="button" class="btn-secondary" (click)="retryLoad()">Retry</button>
+    </div>
+  }
+
+  @if (loading$ | async) {
+    <div class="skeleton-grid" aria-label="Loading dashboard">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+    <div class="skeleton-panel"></div>
+  } @else {
+    @if (summary$ | async; as summary) {
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-label">Documents</span>
+          <strong class="stat-value">{{ summary.total_documents }}</strong>
+          <p class="stat-breakdown">
+            {{ summary.ready_documents }} ready ·
+            {{ summary.processing_documents }} processing ·
+            {{ summary.failed_documents }} failed
+          </p>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Conversations</span>
+          <strong class="stat-value">{{ summary.total_conversations }}</strong>
+          <p class="stat-breakdown">Document chat threads</p>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Questions asked</span>
+          <strong class="stat-value">{{ summary.total_questions }}</strong>
+          <p class="stat-breakdown">Across all conversations</p>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Last upload</span>
+          <strong class="stat-value stat-date">
+            {{ summary.last_upload_at ? (summary.last_upload_at | date: 'mediumDate') : '—' }}
+          </strong>
+          <p class="stat-breakdown">
+            {{ summary.last_upload_at ? (summary.last_upload_at | date: 'shortTime') : 'No uploads yet' }}
+          </p>
+        </article>
       </div>
-    } @else if (loading$ | async) {
-      <app-loading-spinner label="Loading your profile..." />
+
+      @if (summary.total_documents === 0) {
+        <div class="empty-dashboard">
+          <h2>Get started with DocMind</h2>
+          <p>Upload your first PDF to extract text, generate embeddings, and ask cited questions.</p>
+          <button type="button" class="btn-upload-hero" (click)="openUploadDialog()">
+            Upload your first document
+          </button>
+        </div>
+      } @else {
+        <div class="recent-grid">
+          <section class="panel-card" aria-label="Recent documents">
+            <div class="panel-header">
+              <h2>Recent documents</h2>
+              <a routerLink="/documents" class="panel-link">View all →</a>
+            </div>
+            <ul class="recent-list">
+              @for (doc of summary.recent_documents; track doc.id) {
+                <li class="recent-item">
+                  <div class="item-info">
+                    <span class="item-title">{{ doc.title }}</span>
+                    <div class="item-meta">
+                      <span
+                        class="status-badge"
+                        [class.status-processing]="doc.status === 'processing'"
+                        [class.status-ready]="doc.status === 'ready'"
+                        [class.status-failed]="doc.status === 'failed'"
+                      >
+                        {{ doc.status }}
+                      </span>
+                      <span>{{ doc.created_at | date: 'mediumDate' }}</span>
+                    </div>
+                  </div>
+                  <div class="item-actions">
+                    <a [routerLink]="['/documents', doc.id]" class="btn-secondary btn-sm">Open</a>
+                    @if (doc.status === 'ready') {
+                      <a [routerLink]="['/documents', doc.id, 'chat']" class="btn-chat-sm">Chat</a>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          </section>
+
+          <section class="panel-card" aria-label="Recent conversations">
+            <div class="panel-header">
+              <h2>Recent conversations</h2>
+            </div>
+            @if (summary.recent_conversations.length === 0) {
+              <p class="empty-sub">No conversations yet. Open a ready document to start chatting.</p>
+            } @else {
+              <ul class="recent-list">
+                @for (conv of summary.recent_conversations; track conv.id) {
+                  <li class="recent-item">
+                    <a
+                      [routerLink]="['/documents', conv.document_id, 'chat', conv.id]"
+                      class="conv-row-link"
+                    >
+                      <span class="item-title">{{ conv.title || 'New conversation' }}</span>
+                      <span class="item-meta">
+                        {{ conv.document_title }} · {{ conv.created_at | date: 'mediumDate' }}
+                      </span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        </div>
+      }
     }
-  </main>
+  }
+
+  @if (showUploadDialog) {
+    <app-upload-dialog (closed)="closeUploadDialog()" />
+  }
 </section>

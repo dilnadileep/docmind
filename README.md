@@ -10,6 +10,12 @@ Full-stack RAG application where users upload PDFs and ask questions with cited 
 ![Document RAG chat page (Angular, NgRx, cited sources)](docs/screenshots/chat_converisation.png)
 *Document RAG chat page (Angular, NgRx, cited sources)*
 
+![Dashboard (Light theme)](docs/screenshots/dashbaord_light.png)
+*Dashboard — Light theme (summary cards, recent documents & conversations)*
+
+![Dashboard (Dark theme)](docs/screenshots/dashbaord_dark.png)
+*Dashboard — Dark theme*
+
 ## Tech Stack
 
 - **Frontend:** Angular (standalone components, RxJS, NgRx, strict TypeScript)
@@ -151,7 +157,8 @@ npm test
 - [x] PDF upload, chunked size/type validation, Docker volume storage, list/search/sort/pagination, and delete
 - [x] Document processing pipeline (`pypdf` text extraction, chunking, `FastEmbed` embeddings, `pgvector` HNSW cosine search, and paged text preview)
 - [x] RAG chat API & frontend chat UI (conversations, history, Gemini & offline `none` providers, prompt-injection defense, page-level citations with jump-to-page, and rate limiting)
-- [x] 42 backend tests and 54 frontend tests passing; production `ng build` passing
+- [x] Dashboard summary, profile/account management (edit name, change password, delete account), global error toasts, 404 route, accessibility pass, and light/dark theme toggle
+- [x] 47 backend tests and 67 frontend tests passing; production `ng build` passing
 
 ## Features (Planned)
 

@@ -1,31 +1,54 @@
-import { AsyncPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { AsyncPipe, DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { AlertBannerComponent } from '../../shared/components/alert-banner/alert-banner.component';
-import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
-import { AuthActions } from '../../store/auth/auth.actions';
+import { selectAuthUser } from '../../store/auth/auth.selectors';
+import { DashboardActions } from '../../store/dashboard/dashboard.actions';
 import {
-  selectAuthError,
-  selectAuthLoading,
-  selectAuthUser,
-} from '../../store/auth/auth.selectors';
+  selectDashboardError,
+  selectDashboardLoading,
+  selectDashboardSummary,
+} from '../../store/dashboard/dashboard.selectors';
+import { UploadDialogComponent } from '../documents/upload-dialog/upload-dialog.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [AsyncPipe, RouterLink, AlertBannerComponent, LoadingSpinnerComponent],
+  imports: [
+    AsyncPipe,
+    DatePipe,
+    RouterLink,
+    AlertBannerComponent,
+    UploadDialogComponent,
+  ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit {
   private readonly store = inject(Store);
 
   readonly user$ = this.store.select(selectAuthUser);
-  readonly loading$ = this.store.select(selectAuthLoading);
-  readonly error$ = this.store.select(selectAuthError);
+  readonly summary$ = this.store.select(selectDashboardSummary);
+  readonly loading$ = this.store.select(selectDashboardLoading);
+  readonly error$ = this.store.select(selectDashboardError);
 
-  retryLoadUser(): void {
-    this.store.dispatch(AuthActions.loadCurrentUser({}));
+  showUploadDialog = false;
+
+  ngOnInit(): void {
+    this.store.dispatch(DashboardActions.loadSummary());
+  }
+
+  retryLoad(): void {
+    this.store.dispatch(DashboardActions.loadSummary());
+  }
+
+  openUploadDialog(): void {
+    this.showUploadDialog = true;
+  }
+
+  closeUploadDialog(): void {
+    this.showUploadDialog = false;
   }
 }

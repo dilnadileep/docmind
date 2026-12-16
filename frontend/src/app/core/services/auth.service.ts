@@ -39,6 +39,25 @@ export class AuthService {
   getCurrentUser(): Observable<User> {
     return this.http.get<User>(`${this.baseUrl}/users/me`);
   }
+
+  updateProfile(fullName: string): Observable<User> {
+    return this.http.patch<User>(`${this.baseUrl}/users/me`, {
+      full_name: fullName,
+    });
+  }
+
+  changePassword(currentPassword: string, newPassword: string): Observable<MessageResponse> {
+    return this.http.post<MessageResponse>(`${this.baseUrl}/users/me/change-password`, {
+      current_password: currentPassword,
+      new_password: newPassword,
+    });
+  }
+
+  deleteAccount(password: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/users/me`, {
+      body: { password },
+    });
+  }
 }
 
 export function extractApiErrorMessage(error: unknown, fallback: string): string {

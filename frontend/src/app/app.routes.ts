@@ -27,7 +27,18 @@ export const routes: Routes = [
       import('./features/documents/documents.routes').then((m) => m.DOCUMENTS_ROUTES),
   },
   {
+    path: 'profile',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/profile/profile.routes').then((m) => m.PROFILE_ROUTES),
+  },
+  {
     path: '**',
-    redirectTo: 'dashboard',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/not-found/not-found.component').then(
+        (m) => m.NotFoundComponent,
+      ),
+    title: 'Page Not Found — DocMind',
   },
 ];

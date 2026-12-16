@@ -1,8 +1,13 @@
+<a href="#main-content" class="skip-link">Skip to content</a>
+<app-toast-container />
+
 @if (initialized$ | async) {
   @if (isAuthenticated$ | async) {
     <app-navbar />
   }
-  <router-outlet />
+  <main id="main-content" tabindex="-1">
+    <router-outlet />
+  </main>
 } @else {
   <div class="app-boot-loading">
     <app-loading-spinner label="Loading DocMind..." />

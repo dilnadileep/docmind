@@ -20,6 +20,7 @@ import {
 import { AuthActions } from '../../store/auth/auth.actions';
 import { API_CONFIG } from '../config/api.config';
 import { AuthService } from '../services/auth.service';
+import { ToastService } from '../services/toast.service';
 import { TokenStorageService } from '../services/token-storage.service';
 
 const AUTH_EXCLUDED_PATHS: ReadonlyArray<string> = [
@@ -53,6 +54,7 @@ export class AuthRefreshCoordinator {
   private readonly tokenStorage = inject(TokenStorageService);
   private readonly store = inject(Store);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   private refreshInFlight$: Observable<string> | null = null;
 
@@ -89,6 +91,7 @@ export class AuthRefreshCoordinator {
   private handleRefreshFailure(): void {
     this.tokenStorage.clearTokens();
     this.store.dispatch(AuthActions.sessionExpired());
+    this.toastService.error('Your session has expired. Please log in again.');
     void this.router.navigate(['/login']);
   }
 }
