@@ -1,12 +1,15 @@
 """Conversation CRUD and transactional RAG message orchestration."""
 
 import logging
+from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import asc, desc, select
+from sqlalchemy import asc, desc, func, select
 from sqlalchemy.orm import Session
+
+from app.core.config import settings
 
 from app.models.conversation import Conversation
 from app.models.document import Document, DocumentStatus
@@ -47,6 +50,26 @@ def create_conversation(
             status_code=status.HTTP_409_CONFLICT,
             detail="Document is not ready for chat yet",
         )
+
+    if settings.daily_question_limit_per_user > 0:
+        day_start = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+        today_count = db.scalar(
+            select(func.count(Message.id))
+            .join(Conversation, Conversation.id == Message.conversation_id)
+            .where(
+                Conversation.user_id == user_id,
+                Message.role == MessageRole.USER.value,
+                Message.created_at >= day_start,
+            )
+        )
+        if (today_count or 0) >= settings.daily_question_limit_per_user:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=(
+                    f"Daily question limit reached ({settings.daily_question_limit_per_user} "
+                    "per day). Please try again tomorrow."
+                ),
+            )
 
     cleaned_title = title.strip()[:255] if title and title.strip() else None
     conversation = Conversation(
@@ -116,6 +139,26 @@ def ask_question(
             status_code=status.HTTP_409_CONFLICT,
             detail="Document is not ready for chat yet",
         )
+
+    if settings.daily_question_limit_per_user > 0:
+        day_start = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+        today_count = db.scalar(
+            select(func.count(Message.id))
+            .join(Conversation, Conversation.id == Message.conversation_id)
+            .where(
+                Conversation.user_id == user_id,
+                Message.role == MessageRole.USER.value,
+                Message.created_at >= day_start,
+            )
+        )
+        if (today_count or 0) >= settings.daily_question_limit_per_user:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=(
+                    f"Daily question limit reached ({settings.daily_question_limit_per_user} "
+                    "per day). Please try again tomorrow."
+                ),
+            )
 
     recent_rows = list(
         db.scalars(

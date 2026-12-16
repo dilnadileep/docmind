@@ -9,6 +9,7 @@ import {
   MessageResponse,
   RefreshRequest,
   RegisterRequest,
+  RegistrationInfoResponse,
   TokenResponse,
   User,
 } from '../models/auth.model';
@@ -19,6 +20,10 @@ import {
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = API_CONFIG.baseUrl;
+
+  getRegistrationInfo(): Observable<RegistrationInfoResponse> {
+    return this.http.get<RegistrationInfoResponse>(`${this.baseUrl}/auth/registration-info`);
+  }
 
   register(payload: RegisterRequest): Observable<User> {
     return this.http.post<User>(`${this.baseUrl}/auth/register`, payload);

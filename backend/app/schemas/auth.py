@@ -9,6 +9,7 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=72)
     full_name: str | None = Field(default=None, max_length=255)
+    invite_code: str | None = Field(default=None, max_length=128)
 
 
 class LoginRequest(BaseModel):
@@ -42,3 +43,9 @@ class MessageResponse(BaseModel):
     """Generic status message response."""
 
     message: str
+
+
+class RegistrationInfoResponse(BaseModel):
+    """Public registration configuration flags."""
+
+    invite_required: bool

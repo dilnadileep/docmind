@@ -1,3 +1,5 @@
+import { environment } from '../../../environments/environment';
+
 export const API_CONFIG = {
-  baseUrl: 'http://localhost:8000/api/v1',
+  baseUrl: environment.apiBaseUrl,
 } as const;

@@ -1,6 +1,10 @@
 # DocMind
 
+[![CI](https://github.com/dilnadileep/docmind/actions/workflows/ci.yml/badge.svg)](https://github.com/dilnadileep/docmind/actions/workflows/ci.yml)
+
 Full-stack RAG application where users upload PDFs and ask questions with cited answers.
+
+> **Live Demo:** _Coming soon — deploy using [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and paste your URL here._
 
 ## Screenshots
 
@@ -16,12 +20,28 @@ Full-stack RAG application where users upload PDFs and ask questions with cited 
 ![Dashboard (Dark theme)](docs/screenshots/dashbaord_dark.png)
 *Dashboard — Dark theme*
 
+## Architecture
+
+```mermaid
+flowchart LR
+    User["Browser / Client"] -->|HTTP/HTTPS :80/:443| Caddy["Caddy (TLS + Proxy)"]
+    Caddy -->|HTTP :8080| Nginx["Nginx (Angular SPA + /api proxy)"]
+    Nginx -->|Static files| SPA["Angular 19 App"]
+    Nginx -->|/api/* :8000| Backend["FastAPI + Gunicorn (WEB_CONCURRENCY=1)"]
+    Backend -->|pgvector HNSW| Postgres[("PostgreSQL 16 + pgvector")]
+    Backend -->|Local volume| Storage["PDF Storage & FastEmbed Cache"]
+    Backend -->|HTTPS| Gemini["Google Gemini API"]
+```
+
 ## Tech Stack
 
-- **Frontend:** Angular (standalone components, RxJS, NgRx, strict TypeScript)
-- **Backend:** FastAPI, SQLAlchemy, Alembic, JWT auth
-- **Database:** PostgreSQL with `pgvector`
-- **Infrastructure:** Docker Compose, GitHub Actions
+| Layer | Technology |
+| --- | --- |
+| **Frontend** | Angular 19 (standalone components, RxJS, NgRx, strict TypeScript), Nginx |
+| **Backend** | FastAPI, Gunicorn + Uvicorn workers, SQLAlchemy 2, Alembic, JWT (`PyJWT` + `bcrypt`) |
+| **RAG & Embeddings** | `pypdf`, `FastEmbed` (`BAAI/bge-small-en-v1.5`, 384-dim), Google Gemini API |
+| **Database** | PostgreSQL 16 with `pgvector` (HNSW cosine similarity index) |
+| **Infrastructure & CI** | Docker Compose (dev & prod), Caddy (auto HTTPS), GitHub Actions |
 
 ## Folder Structure
 
@@ -158,12 +178,41 @@ npm test
 - [x] Document processing pipeline (`pypdf` text extraction, chunking, `FastEmbed` embeddings, `pgvector` HNSW cosine search, and paged text preview)
 - [x] RAG chat API & frontend chat UI (conversations, history, Gemini & offline `none` providers, prompt-injection defense, page-level citations with jump-to-page, and rate limiting)
 - [x] Dashboard summary, profile/account management (edit name, change password, delete account), global error toasts, 404 route, accessibility pass, and light/dark theme toggle
-- [x] 47 backend tests and 67 frontend tests passing; production `ng build` passing
+- [x] CI pipeline with GitHub Actions (backend migrations, pytest + pgvector integration test, mypy, frontend Karma tests & prod build, Docker prod builds)
+- [x] Production deployment setup (`Dockerfile.prod`, `nginx.conf`, `Caddyfile`, `docker-compose.prod.yml`, AWS EC2 deployment guide)
 
-## Features (Planned)
+## Deployment
 
-- [x] User authentication (JWT)
-- [x] PDF upload and text extraction
-- [x] Chunking and `pgvector` embeddings
-- [x] Question answering with cited sources
-- [ ] CI pipeline with GitHub Actions
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for a step-by-step beginner guide to deploying DocMind on AWS EC2 with Docker Compose and Caddy (automatic HTTPS or plain HTTP IP mode).
+
+Quick production start (after copying `.env.production.example` to `.env.production` and filling secrets):
+
+```bash
+docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+```
+
+## Environment Variables
+
+| Variable | Meaning |
+| --- | --- |
+| `DOMAIN` | Public domain for Caddy auto-HTTPS, or `:80` for plain HTTP testing |
+| `ENVIRONMENT` | `development` or `production` (enables strict startup validation) |
+| `ENABLE_DOCS` | Set `true` to expose `/docs` and `/openapi.json` in production (default `false`) |
+| `CORS_ORIGINS` | Comma-separated allowed browser origins |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | PostgreSQL credentials and database name |
+| `DATABASE_URL` | Full SQLAlchemy PostgreSQL connection string |
+| `JWT_SECRET_KEY` | Secret key for signing JWT access tokens (min 32 bytes in production) |
+| `JWT_ALGORITHM` | JWT signing algorithm (default `HS256`) |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Access token lifetime in minutes (default `15`) |
+| `REFRESH_TOKEN_EXPIRE_DAYS` | Refresh token lifetime in days (default `7`) |
+| `WEB_CONCURRENCY` | Gunicorn worker count (default `1` to keep RAM usage low) |
+| `MAX_UPLOAD_MB` / `MAX_PAGES` | Maximum PDF upload size (MB) and page count |
+| `STORAGE_DIR` / `EMBEDDING_CACHE_DIR` | Directories for uploaded PDFs and FastEmbed model cache |
+| `EMBEDDING_MODEL_NAME` / `EMBEDDING_DIMENSION` / `EMBEDDING_BATCH_SIZE` | FastEmbed model configuration |
+| `LLM_PROVIDER` / `LLM_MODEL` / `LLM_API_KEY` | LLM backend (`none` or `gemini`), model name, and API key |
+| `LLM_TIMEOUT_SECONDS` / `LLM_MAX_OUTPUT_TOKENS` | LLM request timeout and max output tokens |
+| `RAG_TOP_K` / `RAG_MIN_SCORE` | Number of retrieved chunks and minimum cosine similarity threshold |
+| `CHAT_RATE_LIMIT_PER_MINUTE` / `AUTH_RATE_LIMIT_PER_MINUTE` | Per-minute in-memory rate limits |
+| `DAILY_QUESTION_LIMIT_PER_USER` | Max questions per user per UTC day (`0` = unlimited) |
+| `REGISTRATION_INVITE_CODE` | Optional invite code required on registration when non-empty |
+| `TRUST_PROXY_HEADERS` | Trust `X-Forwarded-For` from reverse proxy (`true` behind Caddy/Nginx) |

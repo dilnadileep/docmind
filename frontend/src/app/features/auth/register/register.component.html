@@ -80,6 +80,23 @@
         }
       </div>
 
+      @if (inviteRequired) {
+        <div class="form-field">
+          <label for="register-invite-code">Invite code</label>
+          <input
+            id="register-invite-code"
+            type="text"
+            formControlName="inviteCode"
+            autocomplete="off"
+            placeholder="Enter your invite code"
+            [attr.aria-invalid]="shouldShowError('inviteCode')"
+          />
+          @if (shouldShowError('inviteCode')) {
+            <p class="field-error">Invite code is required.</p>
+          }
+        </div>
+      }
+
       <button
         type="submit"
         class="btn-primary"

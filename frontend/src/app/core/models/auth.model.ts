@@ -2,6 +2,11 @@ export interface RegisterRequest {
   email: string;
   password: string;
   full_name?: string | null;
+  invite_code?: string | null;
+}
+
+export interface RegistrationInfoResponse {
+  invite_required: boolean;
 }
 
 export interface LoginRequest {

@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.rate_limit import (
     check_login_rate_limit,
     check_register_rate_limit,
@@ -16,12 +17,25 @@ from app.schemas.auth import (
     MessageResponse,
     RefreshRequest,
     RegisterRequest,
+    RegistrationInfoResponse,
     TokenResponse,
 )
 from app.schemas.user import UserResponse
 from app.services import auth_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+@router.get(
+    "/registration-info",
+    response_model=RegistrationInfoResponse,
+    status_code=status.HTTP_200_OK,
+)
+def registration_info() -> RegistrationInfoResponse:
+    """Return whether an invite code is required to register."""
+    return RegistrationInfoResponse(
+        invite_required=bool(settings.registration_invite_code.strip())
+    )
 
 
 @router.post(

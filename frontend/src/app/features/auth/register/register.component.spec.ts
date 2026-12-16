@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Store, provideStore } from '@ngrx/store';
+import { of } from 'rxjs';
+import { AuthService } from '../../../core/services/auth.service';
 import { AuthActions } from '../../../store/auth/auth.actions';
 import { AUTH_FEATURE_KEY, authReducer } from '../../../store/auth/auth.reducer';
 import { RegisterComponent } from './register.component';
@@ -9,13 +11,18 @@ describe('RegisterComponent', () => {
   let fixture: ComponentFixture<RegisterComponent>;
   let component: RegisterComponent;
   let store: Store;
+  let authServiceSpy: jasmine.SpyObj<AuthService>;
 
   beforeEach(async () => {
+    authServiceSpy = jasmine.createSpyObj<AuthService>('AuthService', ['getRegistrationInfo']);
+    authServiceSpy.getRegistrationInfo.and.returnValue(of({ invite_required: false }));
+
     await TestBed.configureTestingModule({
       imports: [RegisterComponent],
       providers: [
         provideRouter([]),
         provideStore({ [AUTH_FEATURE_KEY]: authReducer }),
+        { provide: AuthService, useValue: authServiceSpy },
       ],
     }).compileComponents();
 
@@ -49,6 +56,7 @@ describe('RegisterComponent', () => {
       email: 'not-an-email',
       password: 'short',
       confirmPassword: 'short',
+      inviteCode: '',
     });
     component.registerForm.markAllAsTouched();
     fixture.detectChanges();
@@ -67,6 +75,7 @@ describe('RegisterComponent', () => {
       email: 'alice@example.com',
       password: 'Password123!',
       confirmPassword: 'DifferentPassword!',
+      inviteCode: '',
     });
     component.registerForm.controls.confirmPassword.markAsTouched();
     fixture.detectChanges();
@@ -86,6 +95,7 @@ describe('RegisterComponent', () => {
       email: 'alice@example.com',
       password: 'Password123!',
       confirmPassword: 'Password123!',
+      inviteCode: '',
     });
     fixture.detectChanges();
 
@@ -113,6 +123,38 @@ describe('RegisterComponent', () => {
 
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
       'Email already registered',
+    );
+  });
+
+  it('should require and submit invite_code when invite_required is true', () => {
+    authServiceSpy.getRegistrationInfo.and.returnValue(of({ invite_required: true }));
+    const inviteFixture = TestBed.createComponent(RegisterComponent);
+    const inviteComp = inviteFixture.componentInstance;
+    inviteFixture.detectChanges();
+
+    expect(inviteComp.inviteRequired).toBeTrue();
+    inviteComp.registerForm.setValue({
+      name: 'Alice Example',
+      email: 'alice@example.com',
+      password: 'Password123!',
+      confirmPassword: 'Password123!',
+      inviteCode: '',
+    });
+    expect(inviteComp.registerForm.invalid).toBeTrue();
+
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    inviteComp.registerForm.patchValue({ inviteCode: 'INVITE-42' });
+    inviteComp.onSubmit();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      AuthActions.register({
+        payload: {
+          full_name: 'Alice Example',
+          email: 'alice@example.com',
+          password: 'Password123!',
+          invite_code: 'INVITE-42',
+        },
+      }),
     );
   });
 });

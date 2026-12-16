@@ -1,0 +1,19 @@
+{$DOMAIN::80} {
+	# Caddy handles automatic HTTPS when DOMAIN is a hostname (e.g. docmind.duckdns.org),
+	# or plain HTTP on port 80 when DOMAIN=:80.
+
+	# Only send HSTS when serving over HTTPS (never in plain HTTP :80 test mode).
+	@https protocol https
+	header @https Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+	# Log requests to stdout without Authorization headers or request bodies.
+	log {
+		output stdout
+		format json
+	}
+
+	reverse_proxy frontend:8080 {
+		# Set X-Forwarded-For to the real client address (overwrite, do not append).
+		header_up X-Forwarded-For {remote_host}
+	}
+}

@@ -1,5 +1,6 @@
 """Authentication and token lifecycle business logic."""
 
+import secrets
 from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException, status
@@ -32,6 +33,15 @@ def _ensure_utc(dt: datetime) -> datetime:
 
 def register_user(db: Session, payload: RegisterRequest) -> User:
     """Create a new user with a bcrypt-hashed password."""
+    required_invite = settings.registration_invite_code.strip()
+    if required_invite:
+        provided_invite = (payload.invite_code or "").strip()
+        if not secrets.compare_digest(provided_invite, required_invite):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Invalid or missing invite code",
+            )
+
     normalized_email = _normalize_email(payload.email)
     existing = db.scalar(select(User).where(User.email == normalized_email))
     if existing is not None:
