@@ -1,0 +1,54 @@
+---
+- name: Provision and deploy DocMind production stack
+  hosts: docmind
+  become: true
+
+  pre_tasks:
+    - name: Validate non-secret deployment configuration
+      ansible.builtin.assert:
+        that:
+          - domain is defined and (domain | string | trim | length > 0)
+          - cors_origins is defined and (cors_origins | string | trim | length > 0)
+          - "'localhost' not in (cors_origins | lower)"
+          - "'127.0.0.1' not in cors_origins"
+          - "'*' not in cors_origins"
+          - (domain != ':80') or (cors_origins is match('^http://'))
+          - (domain == ':80') or (('https://' + domain) in cors_origins)
+        fail_msg: >-
+          Invalid production config: domain must be non-empty, cors_origins must not
+          contain localhost, 127.0.0.1, or '*', must start with http:// when domain is ':80',
+          and must contain 'https://<domain>' when domain is a hostname.
+      tags: [always]
+
+    - name: Validate vault secrets
+      ansible.builtin.assert:
+        that:
+          - vault_postgres_password is defined
+          - (vault_postgres_password | string | length) >= 24
+          - vault_postgres_password is match('^[A-Za-z0-9]+$')
+          - vault_postgres_password != 'replace-with-hex-only-password'
+          - vault_jwt_secret_key is defined
+          - (vault_jwt_secret_key | string | length) >= 48
+          - vault_jwt_secret_key is match('^[A-Za-z0-9]+$')
+          - vault_jwt_secret_key != 'replace-with-at-least-32-bytes-hex-secret'
+          - (llm_provider != 'gemini') or ((vault_llm_api_key | default('') | string | trim | length) > 0)
+          - >-
+            (not (duckdns_enabled | bool)) or
+            ((duckdns_subdomain | default('') | trim | length > 0) and
+            (vault_duckdns_token | default('') | trim | length > 0))
+        fail_msg: >-
+          Missing or weak secret in vault.yml: vault_postgres_password must be >= 24 alphanumeric
+          chars (^[A-Za-z0-9]+$), vault_jwt_secret_key must be >= 48 alphanumeric chars,
+          vault_llm_api_key is required when llm_provider=gemini, and duckdns settings are
+          required when duckdns_enabled=true.
+        quiet: true
+      tags: [always]
+
+  roles:
+    - role: common
+    - role: swap
+    - role: docker
+    - role: app
+    - role: backup
+    - role: duckdns
+      when: duckdns_enabled | bool

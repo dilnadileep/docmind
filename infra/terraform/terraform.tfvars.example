@@ -1,0 +1,25 @@
+# Copy this file to terraform.tfvars and fill in your own values.
+# NEVER commit terraform.tfvars to git.
+
+aws_region  = "ap-south-1"
+aws_profile = "docmind-deploy"
+
+# Replace with your current public IPv4 address + /32 (check `curl -s https://checkip.amazonaws.com`).
+# Terraform rejects 0.0.0.0/0.
+my_ip_cidr = "203.0.113.10/32"
+
+# Path to your SSH public key (.pub). Never pass a private key to Terraform.
+ssh_public_key_path = "~/.ssh/docmind-key.pub"
+key_name            = "docmind-key"
+
+# Default t3.small (2 GB RAM + 2 GB swap); t3.medium (4 GB RAM) is the safer choice for FastEmbed.
+instance_type       = "t3.small"
+root_volume_size_gb = 25
+
+# Optional: leave empty to use the latest Ubuntu 24.04 LTS AMI on initial creation.
+# ami_id = ""
+
+# Optional AWS monthly cost budget alerts (50% and 80%).
+enable_budget_alert = false
+budget_limit_usd    = 15
+budget_alert_email  = "you@example.com"

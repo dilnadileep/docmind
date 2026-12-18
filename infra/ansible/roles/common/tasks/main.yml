@@ -1,0 +1,52 @@
+---
+- name: Update apt cache and upgrade packages
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+    upgrade: safe
+
+- name: Install base system packages and unattended-upgrades
+  ansible.builtin.apt:
+    name:
+      - unattended-upgrades
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - gnupg
+      - git
+    state: present
+
+- name: Configure automatic security updates
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    mode: "0644"
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+
+# Note: UFW is intentionally NOT enabled here because Docker's published ports
+# bypass UFW default rules via iptables (DOCKER chain). Inbound traffic is
+# strictly controlled by the AWS Security Group (22 from my_ip_cidr, 80/443 only).
+
+- name: Verify ubuntu authorized_keys exists before SSH hardening
+  ansible.builtin.stat:
+    path: /home/ubuntu/.ssh/authorized_keys
+  register: ubuntu_authorized_keys
+
+- name: Abort if SSH key login is not configured for ubuntu
+  ansible.builtin.assert:
+    that:
+      - ubuntu_authorized_keys.stat.exists
+      - ubuntu_authorized_keys.stat.size | int > 0
+    fail_msg: "Refusing to disable SSH password auth because /home/ubuntu/.ssh/authorized_keys is missing or empty."
+
+- name: Harden SSH daemon (key-only auth, disable root login)
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/99-docmind-hardening.conf
+    mode: "0644"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      ChallengeResponseAuthentication no
+      PermitRootLogin no
+  notify: Validate and reload sshd

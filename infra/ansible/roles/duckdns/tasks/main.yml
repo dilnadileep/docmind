@@ -1,0 +1,20 @@
+---
+- name: Install DuckDNS dynamic DNS update script
+  ansible.builtin.copy:
+    dest: /usr/local/bin/docmind-duckdns.sh
+    owner: root
+    group: root
+    mode: "0700"
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      curl -fsS "https://www.duckdns.org/update?domains={{ duckdns_subdomain }}&token={{ vault_duckdns_token }}&ip=" > /dev/null
+  no_log: true
+
+- name: Schedule DuckDNS update every 5 minutes
+  ansible.builtin.cron:
+    name: "DocMind DuckDNS updater"
+    minute: "*/5"
+    job: "/usr/local/bin/docmind-duckdns.sh"
+    user: root
+    state: present

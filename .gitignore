@@ -32,3 +32,18 @@ storage/
 backend/storage/
 models_cache/
 backend/models_cache/
+
+# Terraform & Ansible (never commit state, plans, secrets, keys, or real inventory)
+.terraform/
+terraform.tfstate*
+*.tfplan
+*.tfvars
+!terraform.tfvars.example
+*.pem
+.vault_pass
+.vault_pass*
+*vault_pass*
+infra/ansible/inventory/hosts.ini
+infra/ansible/group_vars/all/vault.yml
+!infra/ansible/group_vars/all/vault.example.yml
+infra/backups/

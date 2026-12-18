@@ -1,0 +1,33 @@
+---
+- name: Create PostgreSQL backup directory
+  ansible.builtin.file:
+    path: "{{ backup_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Install daily PostgreSQL backup script
+  ansible.builtin.copy:
+    dest: /usr/local/bin/docmind-backup.sh
+    owner: root
+    group: root
+    mode: "0750"
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      BACKUP_DIR="{{ backup_dir }}"
+      TIMESTAMP="$(date -u +%Y%m%d_%H%M%S)"
+      mkdir -p "${BACKUP_DIR}"
+      docker exec docmind-postgres-prod pg_dump -U "{{ postgres_user }}" -d "{{ postgres_db }}" \
+        | gzip > "${BACKUP_DIR}/docmind_${TIMESTAMP}.sql.gz"
+      find "${BACKUP_DIR}" -name 'docmind_*.sql.gz' -type f -mtime "+{{ backup_retention_days }}" -delete
+
+- name: Schedule daily PostgreSQL backup at 02:30 UTC
+  ansible.builtin.cron:
+    name: "DocMind daily PostgreSQL backup"
+    minute: "30"
+    hour: "2"
+    job: "/usr/local/bin/docmind-backup.sh >> /var/log/docmind-backup.log 2>&1"
+    user: root
+    state: present

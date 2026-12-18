@@ -1,0 +1,79 @@
+---
+- name: Ensure application directory exists
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: "0755"
+
+- name: Copy optional read-only deploy key for private repository
+  ansible.builtin.copy:
+    src: "{{ repo_deploy_key_path }}"
+    dest: /home/ubuntu/.ssh/docmind_deploy_key
+    owner: ubuntu
+    group: ubuntu
+    mode: "0600"
+  when: repo_deploy_key_path | default('') | length > 0
+  no_log: true
+
+- name: Clone or update DocMind repository (HTTPS)
+  ansible.builtin.git:
+    repo: "{{ repo_url }}"
+    dest: "{{ app_dir }}"
+    version: "{{ repo_branch }}"
+    force: false
+  become: true
+  become_user: ubuntu
+  when: repo_deploy_key_path | default('') | length == 0
+  register: git_https_result
+
+- name: Clone or update DocMind repository (SSH deploy key)
+  ansible.builtin.git:
+    repo: "{{ repo_url }}"
+    dest: "{{ app_dir }}"
+    version: "{{ repo_branch }}"
+    key_file: /home/ubuntu/.ssh/docmind_deploy_key
+    accept_newhostkey: true
+    force: false
+  become: true
+  become_user: ubuntu
+  when: repo_deploy_key_path | default('') | length > 0
+  register: git_ssh_result
+
+- name: Template .env.production securely
+  ansible.builtin.template:
+    src: env.production.j2
+    dest: "{{ app_dir }}/.env.production"
+    owner: ubuntu
+    group: ubuntu
+    mode: "0600"
+  no_log: true
+  register: env_template_result
+
+- name: Build and start DocMind production stack
+  ansible.builtin.command:
+    cmd: docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+    chdir: "{{ app_dir }}"
+  become: true
+  become_user: ubuntu
+  register: compose_up
+  changed_when: >-
+    'Started' in compose_up.stdout or
+    'Recreated' in compose_up.stdout or
+    'Created' in compose_up.stdout or
+    'Started' in compose_up.stderr or
+    'Recreated' in compose_up.stderr or
+    'Created' in compose_up.stderr
+
+- name: Wait for Caddy/Nginx/Backend /health endpoint to return 200
+  ansible.builtin.uri:
+    url: "http://127.0.0.1/health"
+    method: GET
+    status_code: 200
+    headers:
+      Host: "{{ domain if domain != ':80' else 'localhost' }}"
+  register: health_check
+  retries: 30
+  delay: 5
+  until: health_check.status == 200

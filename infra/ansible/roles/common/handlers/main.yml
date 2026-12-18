@@ -1,0 +1,4 @@
+---
+- name: Validate and reload sshd
+  ansible.builtin.shell: sshd -t && systemctl reload ssh
+  changed_when: false

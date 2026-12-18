@@ -1,0 +1,46 @@
+---
+# Public application settings (non-secret). Secrets live in vault.yml.
+domain: ":80"
+cors_origins: "https://your-domain.example"
+app_name: "DocMind API"
+enable_docs: false
+
+# Git repository settings
+repo_url: "https://github.com/dilnadileep/docmind.git"
+repo_branch: "main"
+# Optional local path to a read-only SSH deploy key for private repos (never committed).
+repo_deploy_key_path: ""
+app_dir: "/opt/docmind"
+
+# Database & Worker settings
+postgres_user: "docmind"
+postgres_db: "docmind"
+web_concurrency: 1
+
+# Upload & Embedding settings
+max_upload_mb: 10
+max_pages: 300
+embedding_model_name: "BAAI/bge-small-en-v1.5"
+embedding_dimension: 384
+embedding_batch_size: 32
+
+# LLM & RAG settings
+llm_provider: "gemini"
+llm_model: "gemini-2.5-flash"
+llm_timeout_seconds: 30
+llm_max_output_tokens: 800
+rag_top_k: 5
+rag_min_score: 0.45
+
+# Abuse protection
+chat_rate_limit_per_minute: 20
+auth_rate_limit_per_minute: 10
+daily_question_limit_per_user: 30
+
+# Backups
+backup_dir: "/var/backups/docmind"
+backup_retention_days: 7
+
+# Optional DuckDNS updater
+duckdns_enabled: false
+duckdns_subdomain: ""
