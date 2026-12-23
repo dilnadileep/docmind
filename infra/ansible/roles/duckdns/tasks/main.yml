@@ -8,7 +8,14 @@
     content: |
       #!/usr/bin/env bash
       set -euo pipefail
-      curl -fsS "https://www.duckdns.org/update?domains={{ duckdns_subdomain }}&token={{ vault_duckdns_token }}&ip=" > /dev/null
+      PUBLIC_IP="$(curl -fsS https://checkip.amazonaws.com | tr -d '[:space:]')"
+      curl -fsS "https://www.duckdns.org/update?domains={{ duckdns_subdomain }}&token={{ vault_duckdns_token }}&ip=${PUBLIC_IP}" > /dev/null
+  no_log: true
+
+- name: Update DuckDNS record immediately before starting Caddy
+  ansible.builtin.command:
+    cmd: /usr/local/bin/docmind-duckdns.sh
+  changed_when: false
   no_log: true
 
 - name: Schedule DuckDNS update every 5 minutes

@@ -2,6 +2,7 @@
 set -euo pipefail
 
 # Generate strong random secrets using hex characters only (0-9, a-f).
+# Replace the CHANGE_ME_run_generate-secrets.sh placeholders in vault.yml with these values.
 # Hex satisfies ^[A-Za-z0-9]+$ and avoids special characters like @, :, /, ?, or #
 # that break DATABASE_URL parsing:
 # - POSTGRES_PW: 32 hex chars (>= 24 required)

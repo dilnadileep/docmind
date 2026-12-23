@@ -1,0 +1,28 @@
+---
+# Copy to infra/ansible/group_vars/all/local.yml and customize for your deployment.
+# Kept outside group_vars/all/ so Ansible never loads this example file automatically.
+# NEVER commit group_vars/all/local.yml (it is gitignored).
+
+# Use ":80" for plain HTTP IP-only testing, or your hostname (e.g. "docmind.duckdns.org") for HTTPS.
+domain: ":80"
+# Set true to test TLS with Let's Encrypt staging (avoids 5/week prod limit, but browsers show a warning).
+# Switch back to false once DNS and HTTPS are verified.
+acme_staging: false
+
+# Must NOT contain localhost, 127.0.0.1, or "*".
+# Use "http://<YOUR_EC2_PUBLIC_IP>" when domain is ":80", or "https://<your-domain>" for HTTPS.
+cors_origins: "https://your-domain.example"
+
+# Git repository to deploy
+repo_url: "https://github.com/dilnadileep/docmind.git"
+repo_branch: "main"
+# Optional local path to a read-only SSH deploy key for private repos (never committed).
+repo_deploy_key_path: ""
+
+# LLM provider ("gemini" or "none")
+llm_provider: "gemini"
+llm_model: "gemini-2.5-flash"
+
+# Optional DuckDNS updater
+duckdns_enabled: false
+duckdns_subdomain: ""

@@ -66,14 +66,61 @@
     'Recreated' in compose_up.stderr or
     'Created' in compose_up.stderr
 
-- name: Wait for Caddy/Nginx/Backend /health endpoint to return 200
+- name: Wait for Caddy/Nginx/Backend /health endpoint to return 200 (HTTP :80 mode)
   ansible.builtin.uri:
     url: "http://127.0.0.1/health"
     method: GET
     status_code: 200
     headers:
-      Host: "{{ domain if domain != ':80' else 'localhost' }}"
-  register: health_check
+      Host: "localhost"
+  register: http_health_check
   retries: 30
   delay: 5
-  until: health_check.status == 200
+  until: http_health_check.status == 200
+  when: domain == ':80'
+
+- name: Wait until backend container is healthy (hostname mode)
+  ansible.builtin.command:
+    cmd: docker inspect --format '{% raw %}{{.State.Health.Status}}{% endraw %}' docmind-backend-prod
+  become: true
+  become_user: ubuntu
+  register: backend_health
+  retries: 30
+  delay: 10
+  until: (backend_health.stdout | trim) == 'healthy'
+  changed_when: false
+  when: domain != ':80'
+
+- name: Verify Caddy answers on HTTP with Host header (no redirect follow)
+  ansible.builtin.uri:
+    url: "http://127.0.0.1/health"
+    method: GET
+    follow_redirects: none
+    status_code: [200, 301, 307, 308]
+    headers:
+      Host: "{{ domain }}"
+  register: caddy_http_check
+  retries: 10
+  delay: 3
+  until: caddy_http_check.status in [200, 301, 307, 308]
+  when: domain != ':80'
+
+- name: Non-fatal check for HTTPS /health over public DNS
+  ansible.builtin.uri:
+    url: "https://{{ domain }}/health"
+    method: GET
+    status_code: 200
+    timeout: 10
+  register: https_health_check
+  failed_when: false
+  when: domain != ':80'
+
+- name: Warn if HTTPS /health is not ready yet
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: https://{{ domain }}/health did not return 200 yet. TLS certificate issuance
+      or DNS propagation may still be in progress. Compare `nslookup {{ domain }}` with
+      this server's public IP and check `docker logs docmind-caddy-prod`.
+  when:
+    - domain != ':80'
+    - (https_health_check.status | default(0)) != 200

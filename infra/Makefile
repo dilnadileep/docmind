@@ -13,12 +13,12 @@ init:
 	terraform -chdir=$(TF_DIR) init
 
 plan:
-	terraform -chdir=$(TF_DIR) plan -out=tfplan
+	terraform -chdir=$(TF_DIR) plan -out=terraform.tfplan
 
 # Always plan to a file and apply that exact reviewed plan.
 apply:
-	terraform -chdir=$(TF_DIR) plan -out=tfplan
-	terraform -chdir=$(TF_DIR) apply tfplan
+	terraform -chdir=$(TF_DIR) plan -out=terraform.tfplan
+	terraform -chdir=$(TF_DIR) apply terraform.tfplan
 
 deploy:
 	cd $(ANSIBLE_DIR) && ansible-playbook site.yml --ask-vault-pass

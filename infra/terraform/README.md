@@ -16,8 +16,8 @@ cd infra/terraform
 cp terraform.tfvars.example terraform.tfvars   # Edit with your IP, key path, and profile
 
 terraform init                                  # Initialize providers and modules
-terraform plan -out=tfplan                      # Preview changes and save the exact plan
-terraform apply tfplan                          # Apply the reviewed plan
+terraform plan -out=terraform.tfplan            # Preview changes and save the exact plan
+terraform apply terraform.tfplan                # Apply the reviewed plan
 terraform output                                # View public_ip, ssh_command, and inventory
 terraform destroy                               # Tear down all AWS resources
 ```

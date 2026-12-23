@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlist non-secret example/template files containing documented placeholder values only."
+paths = [
+  '''^infra/ansible/group_vars/all/vault\.example\.yml$''',
+  '''^infra/ansible/group_vars/local\.example\.yml$''',
+  '''^infra/terraform/terraform\.tfvars\.example$''',
+  '''^\.env\.production\.example$''',
+]

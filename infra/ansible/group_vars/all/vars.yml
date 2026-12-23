@@ -1,7 +1,8 @@
 ---
 # Public application settings (non-secret). Secrets live in vault.yml.
-domain: ":80"
-cors_origins: "https://your-domain.example"
+domain: "docmind-pro.duckdns.org"
+acme_staging: false
+cors_origins: "https://docmind-pro.duckdns.org"
 app_name: "DocMind API"
 enable_docs: false
 
@@ -26,7 +27,7 @@ embedding_batch_size: 32
 
 # LLM & RAG settings
 llm_provider: "gemini"
-llm_model: "gemini-2.5-flash"
+llm_model: "gemini-3.5-flash-lite"
 llm_timeout_seconds: 30
 llm_max_output_tokens: 800
 rag_top_k: 5
@@ -42,5 +43,5 @@ backup_dir: "/var/backups/docmind"
 backup_retention_days: 7
 
 # Optional DuckDNS updater
-duckdns_enabled: false
-duckdns_subdomain: ""
+duckdns_enabled: true
+duckdns_subdomain: "docmind-pro"

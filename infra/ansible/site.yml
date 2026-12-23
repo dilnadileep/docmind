@@ -4,6 +4,30 @@
   become: true
 
   pre_tasks:
+    - name: Check that gitignored local.yml exists
+      ansible.builtin.stat:
+        path: "{{ playbook_dir }}/group_vars/all/local.yml"
+      delegate_to: localhost
+      become: false
+      register: local_vars_file
+      tags: [always]
+
+    - name: Fail with clear instructions if local.yml is missing
+      ansible.builtin.assert:
+        that:
+          - local_vars_file.stat.exists
+        fail_msg: >-
+          Missing infra/ansible/group_vars/all/local.yml.
+          Copy infra/ansible/group_vars/local.example.yml to infra/ansible/group_vars/all/local.yml
+          and set your deployment-specific domain, cors_origins, repo_url, and llm_provider.
+        quiet: true
+      tags: [always]
+
+    - name: Load environment-specific overrides from local.yml
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/group_vars/all/local.yml"
+      tags: [always]
+
     - name: Validate non-secret deployment configuration
       ansible.builtin.assert:
         that:
@@ -26,11 +50,11 @@
           - vault_postgres_password is defined
           - (vault_postgres_password | string | length) >= 24
           - vault_postgres_password is match('^[A-Za-z0-9]+$')
-          - vault_postgres_password != 'replace-with-hex-only-password'
+          - vault_postgres_password != 'CHANGE_ME_run_generate-secrets.sh'
           - vault_jwt_secret_key is defined
           - (vault_jwt_secret_key | string | length) >= 48
           - vault_jwt_secret_key is match('^[A-Za-z0-9]+$')
-          - vault_jwt_secret_key != 'replace-with-at-least-32-bytes-hex-secret'
+          - vault_jwt_secret_key != 'CHANGE_ME_run_generate-secrets.sh'
           - (llm_provider != 'gemini') or ((vault_llm_api_key | default('') | string | trim | length) > 0)
           - >-
             (not (duckdns_enabled | bool)) or
@@ -48,7 +72,7 @@
     - role: common
     - role: swap
     - role: docker
-    - role: app
-    - role: backup
     - role: duckdns
       when: duckdns_enabled | bool
+    - role: app
+    - role: backup

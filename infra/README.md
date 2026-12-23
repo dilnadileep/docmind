@@ -159,9 +159,12 @@ cp ansible/group_vars/all/vault.example.yml ansible/group_vars/all/vault.yml
 # Paste the generated hex secrets + your Gemini API key into ansible/group_vars/all/vault.yml, then encrypt:
 ansible-vault encrypt ansible/group_vars/all/vault.yml
 
-# 4. Review ansible/group_vars/all/vars.yml
-# Set domain (":80" for IP-only test, or "your-subdomain.duckdns.org" for HTTPS)
-# Set cors_origins ("https://your-subdomain.duckdns.org" or "http://docmind.test" for local test; NEVER localhost or "*")
+# 4. Create gitignored local.yml from local.example.yml
+cp ansible/group_vars/local.example.yml ansible/group_vars/all/local.yml
+# Edit ansible/group_vars/all/local.yml:
+#   - Set domain (":80" for IP-only test, or "your-subdomain.duckdns.org" for HTTPS)
+#   - Set cors_origins ("http://<YOUR_EC2_PUBLIC_IP>" for :80, or "https://your-subdomain.duckdns.org" for HTTPS; NEVER localhost or "*")
+#   - Set repo_url, repo_branch, llm_provider, and optional duckdns settings
 #
 # Tip: To test the Ansible pre-task secret validation message locally without touching a server:
 #   cd ansible && ansible-playbook -i inventory/hosts.ini.example site.yml -e @group_vars/all/vault.example.yml --check
@@ -183,7 +186,9 @@ make smoke-test
 
 - **Dynamic IP Address (`my_ip_cidr`)**: If your ISP assigns you a new IP, SSH on port 22 will time out. Update `my_ip_cidr` in `terraform/terraform.tfvars` with `curl -s https://checkip.amazonaws.com` and run `make apply` — Terraform updates only the Security Group rule in-place.
 - **AMI Lifecycle Protection**: `aws_instance.docmind` has `lifecycle { ignore_changes = [ami] }` so a new Canonical Ubuntu AMI release never replaces your EC2 instance and wipes your Docker volumes (`postgres_data`, `documents_storage`, `models_cache`). To upgrade to a newer AMI deliberately, take a backup first, set `ami_id` in `terraform.tfvars`, and replace intentionally.
-- **Caddy / Let's Encrypt Rate Limits**: Let's Encrypt limits duplicate certificate issuances (5 per week for the exact same domain). If you `make destroy` and recreate with the same hostname repeatedly, Caddy's `caddy_data` volume is wiped and re-requests certificates. Use `DOMAIN=:80` during initial testing, and avoid frequent destroy/recreate cycles once using a real domain.
+- **Caddy / Let's Encrypt Rate Limits & Staging (`acme_staging`)**: Let's Encrypt enforces a limit of **5 duplicate certificates per week** for the exact same hostname. If you `make destroy` and recreate with the same hostname repeatedly, Caddy's `caddy_data` volume is wiped and re-requests certificates.
+  - To test DNS and ports `80`/`443` safely first, set `acme_staging: true` in `ansible/group_vars/all/local.yml` (which sets `ACME_CA=https://acme-staging-v02.api.letsencrypt.org/directory`) and run `make deploy`.
+  - **Important:** Staging certificates are **not trusted by browsers** (you will see a browser TLS warning). Once you confirm the staging certificate is issued without errors, switch `acme_staging: false` and re-run `make deploy` to get a trusted Let's Encrypt production certificate. (Alternatively, use `domain: ":80"` for plain HTTP IP-only testing.)
 - **Memory & Build Time on `t3.small`**: Building both Docker images (`pip install` + `ng build`) on 2 GB RAM + 2 GB swap takes ~5–8 minutes on the first `make deploy`. Keep `web_concurrency: 1`. If you see OOM kills during builds or uploads, switch `instance_type` to `t3.medium` (4 GB RAM).
 - **Firewall (`ufw` vs AWS Security Group)**: `ufw` is intentionally **not** enabled because Docker's published ports bypass `ufw` rules via `iptables`. The AWS Security Group is the single authoritative firewall (`22` from `my_ip_cidr`, `80`/`443` from anywhere).
 

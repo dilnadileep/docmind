@@ -1,3 +1,9 @@
+{
+	# Default to Let's Encrypt production; set ACME_CA to staging URL when testing:
+	# https://acme-staging-v02.api.letsencrypt.org/directory
+	acme_ca {$ACME_CA:https://acme-v02.api.letsencrypt.org/directory}
+}
+
 {$DOMAIN::80} {
 	# Caddy handles automatic HTTPS when DOMAIN is a hostname (e.g. docmind.duckdns.org),
 	# or plain HTTP on port 80 when DOMAIN=:80.
